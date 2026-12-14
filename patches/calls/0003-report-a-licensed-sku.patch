@@ -1,27 +1,5 @@
-diff --git a/webapp/src/selectors.ts b/webapp/src/selectors.ts
-index 218c4bb..9739171 100644
---- a/webapp/src/selectors.ts
-+++ b/webapp/src/selectors.ts
-@@ -578,11 +578,12 @@ export const callsUserPreferences = (state: GlobalState): CallsUserPreferences =
- export const shouldPlayJoinUserSound = (state: GlobalState): boolean =>
-     profilesInCurrentCall(state).length < callsUserPreferences(state).joinSoundParticipantsThreshold;
- 
--export const isOnPremNotEnterprise = (state: GlobalState): boolean => {
--    const license = getLicense(state);
--    const enterprise = license.SkuShortName === LicenseSkus.Enterprise || license.SkuShortName === LicenseSkus.EntepriseAdvanced;
--    return !isCloud(state) && !enterprise;
--};
-+// MaintainedMost: every feature this used to restrict (recordings, transcriptions,
-+// live captions, rtcd) is served by open source components and its server-side
-+// licence gate is already lifted, so nothing is enterprise-only on premise any
-+// more. Returning false renders the real admin fields instead of an upsell.
-+// The underlying services must still be configured before these features work.
-+export const isOnPremNotEnterprise = (_state: GlobalState): boolean => false;
- 
- export const isAtLeastProfessional = (state: GlobalState): boolean => {
-     const sku = callsConfig(state).sku_short_name;
 diff --git a/webapp/src/components/admin_console_settings/recordings/enable_live_captions.test.tsx b/webapp/src/components/admin_console_settings/recordings/enable_live_captions.test.tsx
-index 26537a9..c78e42b 100644
+index 26537a9c..c78e42b7 100644
 --- a/webapp/src/components/admin_console_settings/recordings/enable_live_captions.test.tsx
 +++ b/webapp/src/components/admin_console_settings/recordings/enable_live_captions.test.tsx
 @@ -231,7 +231,7 @@ describe('EnableLiveCaptions', () => {
@@ -42,7 +20,7 @@ index 26537a9..c78e42b 100644
      });
  });
 diff --git a/webapp/src/components/admin_console_settings/recordings/enable_transcriptions.test.tsx b/webapp/src/components/admin_console_settings/recordings/enable_transcriptions.test.tsx
-index 88a7bbb..a2b53a5 100644
+index 88a7bbbc..a2b53a50 100644
 --- a/webapp/src/components/admin_console_settings/recordings/enable_transcriptions.test.tsx
 +++ b/webapp/src/components/admin_console_settings/recordings/enable_transcriptions.test.tsx
 @@ -210,7 +210,7 @@ describe('EnableTranscriptions', () => {
@@ -63,7 +41,7 @@ index 88a7bbb..a2b53a5 100644
      });
  });
 diff --git a/webapp/src/components/admin_console_settings/recordings/job_service_url.test.tsx b/webapp/src/components/admin_console_settings/recordings/job_service_url.test.tsx
-index d1817c7..6bd1844 100644
+index d1817c79..6bd18446 100644
 --- a/webapp/src/components/admin_console_settings/recordings/job_service_url.test.tsx
 +++ b/webapp/src/components/admin_console_settings/recordings/job_service_url.test.tsx
 @@ -141,7 +141,7 @@ describe('JobServiceURL', () => {
@@ -84,7 +62,7 @@ index d1817c7..6bd1844 100644
      });
  });
 diff --git a/webapp/src/components/admin_console_settings/sections/call_live_captions.test.tsx b/webapp/src/components/admin_console_settings/sections/call_live_captions.test.tsx
-index 968b20d..c3b7dac 100644
+index 968b20d5..c3b7dace 100644
 --- a/webapp/src/components/admin_console_settings/sections/call_live_captions.test.tsx
 +++ b/webapp/src/components/admin_console_settings/sections/call_live_captions.test.tsx
 @@ -105,7 +105,7 @@ describe('CallLiveCaptionsSection', () => {
@@ -105,7 +83,7 @@ index 968b20d..c3b7dac 100644
      });
  });
 diff --git a/webapp/src/components/admin_console_settings/sections/call_recordings.test.tsx b/webapp/src/components/admin_console_settings/sections/call_recordings.test.tsx
-index 1301836..9ff5249 100644
+index 13018368..9ff52490 100644
 --- a/webapp/src/components/admin_console_settings/sections/call_recordings.test.tsx
 +++ b/webapp/src/components/admin_console_settings/sections/call_recordings.test.tsx
 @@ -58,7 +58,7 @@ describe('CallRecordingsSection', () => {
@@ -132,7 +110,7 @@ index 1301836..9ff5249 100644
  
      it('should not render on cloud', () => {
 diff --git a/webapp/src/components/admin_console_settings/sections/call_transcriptions.test.tsx b/webapp/src/components/admin_console_settings/sections/call_transcriptions.test.tsx
-index 66181cd..7d1e4d5 100644
+index 66181cd3..7d1e4d5a 100644
 --- a/webapp/src/components/admin_console_settings/sections/call_transcriptions.test.tsx
 +++ b/webapp/src/components/admin_console_settings/sections/call_transcriptions.test.tsx
 @@ -92,7 +92,7 @@ describe('CallTranscriptionsSection', () => {
@@ -152,3 +130,25 @@ index 66181cd..7d1e4d5 100644
 +        expect(screen.getByText('Call transcriptions')).toBeInTheDocument();
      });
  });
+diff --git a/webapp/src/selectors.ts b/webapp/src/selectors.ts
+index abe58210..a9da6424 100644
+--- a/webapp/src/selectors.ts
++++ b/webapp/src/selectors.ts
+@@ -661,11 +661,12 @@ export const callsUserPreferences = (state: GlobalState): CallsUserPreferences =
+ export const shouldPlayJoinUserSound = (state: GlobalState): boolean =>
+     profilesInCurrentCall(state).length < callsUserPreferences(state).joinSoundParticipantsThreshold;
+ 
+-export const isOnPremNotEnterprise = (state: GlobalState): boolean => {
+-    const license = getLicense(state);
+-    const enterprise = license.SkuShortName === LicenseSkus.Enterprise || license.SkuShortName === LicenseSkus.EntepriseAdvanced;
+-    return !isCloud(state) && !enterprise;
+-};
++// MaintainedMost: every feature this used to restrict (recordings, transcriptions,
++// live captions, rtcd) is served by open source components and its server-side
++// licence gate is already lifted, so nothing is enterprise-only on premise any
++// more. Returning false renders the real admin fields instead of an upsell.
++// The underlying services must still be configured before these features work.
++export const isOnPremNotEnterprise = (_state: GlobalState): boolean => false;
+ 
+ export const isAtLeastProfessional = (state: GlobalState): boolean => {
+     const sku = callsConfig(state).sku_short_name;

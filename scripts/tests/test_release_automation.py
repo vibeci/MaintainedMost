@@ -10,20 +10,20 @@ ROOT = Path(__file__).resolve().parents[2]
 
 BASE_ENV = {
     # Mirrors the live pins so the copied prose files match the fixture.
-    "SERVER_TAG": "v12.0.1",
-    "SERVER_COMMIT": "987e57120dca630dadbcd2638064ab66a02bb81e",
-    "SERVER_IMAGE": "docker.io/mattermost/mattermost-team-edition:12.0.1@sha256:8ca1050cb8a2ec1ec0be5aff90ee40aa03e134f48443f7526b7b2b18872cf31b",
-    "CALLS_TAG": "v1.12.5",
-    "CALLS_COMMIT": "24414f57bca4332e53addc73dbbfa832e0b4d895",
+    "SERVER_TAG": "v12.2.0",
+    "SERVER_COMMIT": "e365ec74159c51a710616bf4bd9f0563b7a9be78",
+    "SERVER_IMAGE": "docker.io/mattermost/mattermost-team-edition:12.2.0@sha256:12622c12b33b30a508a7a768e50c626ef75cd5a9e3677c342c612028538e59df",
+    "CALLS_TAG": "v1.12.7",
+    "CALLS_COMMIT": "08df5c290b5d8326e9e9b240d7cab401b6878882",
     "RECORDER_TAG": "v0.8.13",
     "RECORDER_SOURCE_IMAGE": "docker.io/mattermost/calls-recorder:v0.8.13@sha256:8532abe26d24a6b8dbe0efc154b60aad3f72d77ab1b9128c6cd793b138e61ab2",
     "OFFLOADER_TAG": "v0.9.6",
     "OFFLOADER_COMMIT": "f239bd8c53b8281514cb354a988359b517d3df8c",
     "TRANSCRIBER_TAG": "c09a9a3c88ea29b2560002999f9b48e7d92f515f",
     "TRANSCRIBER_BRANCH": "master",
-    "GO_VERSION": "1.26.10",
+    "GO_VERSION": "1.27.4",
     "NODE_VERSION": "24",
-    "CALLS_VERSION": "1000.12.5",
+    "CALLS_VERSION": "1000.12.7",
 }
 
 # Every file scripts/bump-pins.sh may rewrite, copied from the live tree so the
@@ -68,7 +68,7 @@ class NextVersionTests(unittest.TestCase):
         self.assertEqual((code, version), (0, "v2.0.0"))
 
     def test_server_minor_rolls_our_minor(self):
-        self.check("v2.0.0", "v2.1.0", SERVER_TAG="v12.1.0")
+        self.check("v2.0.0", "v2.1.0", SERVER_TAG="v12.3.0")
 
     def test_calls_minor_rolls_our_minor(self):
         self.check("v2.0.0", "v2.1.0", CALLS_TAG="v1.13.0")
@@ -77,7 +77,7 @@ class NextVersionTests(unittest.TestCase):
         self.check("v2.0.0", "v2.1.0", CALLS_TAG="v2.0.0")
 
     def test_calls_patch_rolls_our_patch(self):
-        self.check("v2.0.0", "v2.0.1", CALLS_TAG="v1.12.6")
+        self.check("v2.0.0", "v2.0.1", CALLS_TAG="v1.12.8")
 
     def test_transcriber_only_rolls_patch(self):
         self.check("v2.0.0", "v2.0.1", TRANSCRIBER_TAG="d" * 40)
@@ -86,7 +86,7 @@ class NextVersionTests(unittest.TestCase):
         self.check("v2.0.0", "v2.0.1", GO_VERSION="1.26.8")
 
     def test_bundle_only_rolls_patch(self):
-        self.check("v2.0.0", "v2.0.1", CALLS_VERSION="1000.12.6")
+        self.check("v2.0.0", "v2.0.1", CALLS_VERSION="1000.12.8")
 
     def test_combined_major_wins(self):
         old = dict(BASE_ENV, SERVER_TAG="v11.11.1", CALLS_TAG="v1.12.3")
@@ -126,22 +126,22 @@ class BumpPinsTests(unittest.TestCase):
 
     def test_calls_bump_derives_bundle_and_syncs_prose(self):
         result = self.run_bump(
-            "calls", "--tag", "v1.12.6", "--commit", "f" * 40, "--min-server", "12.0.0",
+            "calls", "--tag", "v1.12.8", "--commit", "f" * 40, "--min-server", "12.0.0",
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         env = (self.root / "upstream.env").read_text()
-        self.assertIn("CALLS_TAG=v1.12.6\n", env)
-        self.assertIn("CALLS_VERSION=1000.12.6\n", env)
-        self.assertIn("built from Calls source **1.12.6**", (self.root / "docs/upgrading.md").read_text())
-        self.assertIn("maintainedmost-calls-1000.12.6.tar.gz", (self.root / "docs/install.md").read_text())
-        self.assertNotIn("24414f57bca4332e53addc73dbbfa832e0b4d895",
+        self.assertIn("CALLS_TAG=v1.12.8\n", env)
+        self.assertIn("CALLS_VERSION=1000.12.8\n", env)
+        self.assertIn("built from Calls source **1.12.8**", (self.root / "docs/upgrading.md").read_text())
+        self.assertIn("maintainedmost-calls-1000.12.8.tar.gz", (self.root / "docs/install.md").read_text())
+        self.assertNotIn("08df5c290b5d8326e9e9b240d7cab401b6878882",
                          (self.root / "docs/licensing.md").read_text())
         for name in MUTABLE:
             if name == "upstream.env":
                 continue
             content = (self.root / name).read_text()
-            self.assertNotIn("1.12.5", content, name)
-            self.assertNotIn("1000.12.5", content, name)
+            self.assertNotIn("1.12.7", content, name)
+            self.assertNotIn("1000.12.7", content, name)
 
     def test_calls_minor_bump_resets_bundle_base(self):
         result = self.run_bump("calls", "--tag", "v1.13.0", "--commit", "f" * 40)
@@ -150,29 +150,29 @@ class BumpPinsTests(unittest.TestCase):
 
     def test_explicit_bundle_is_honored(self):
         result = self.run_bump(
-            "calls", "--tag", "v1.12.5", "--commit", "f" * 40, "--bundle", "1000.12.6",
+            "calls", "--tag", "v1.12.7", "--commit", "f" * 40, "--bundle", "1000.12.8",
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("CALLS_VERSION=1000.12.6\n", (self.root / "upstream.env").read_text())
+        self.assertIn("CALLS_VERSION=1000.12.8\n", (self.root / "upstream.env").read_text())
 
     def test_minimum_server_guard_leaves_tree_untouched(self):
         before = (self.root / "upstream.env").read_text()
         result = self.run_bump(
-            "calls", "--tag", "v1.12.6", "--commit", "f" * 40, "--min-server", "99.0.0",
+            "calls", "--tag", "v1.12.8", "--commit", "f" * 40, "--min-server", "99.0.0",
         )
         self.assertEqual(result.returncode, 1)
         self.assertIn("needs server", result.stderr)
         self.assertEqual((self.root / "upstream.env").read_text(), before)
 
     def test_server_bump_syncs_container_default(self):
-        image = "docker.io/mattermost/mattermost-team-edition:12.1.0@sha256:" + "e" * 64
+        image = "docker.io/mattermost/mattermost-team-edition:12.3.0@sha256:" + "e" * 64
         result = self.run_bump(
-            "server", "--tag", "v12.1.0", "--commit", "e" * 40, "--image", image,
+            "server", "--tag", "v12.3.0", "--commit", "e" * 40, "--image", image,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(f"ARG SERVER_IMAGE={image}", (self.root / "Containerfile").read_text())
-        self.assertIn("Mattermost server 12.1.0", (self.root / "docs/licensing.md").read_text())
-        self.assertNotIn("12.0.0", (self.root / "docs/licensing.md").read_text())
+        self.assertIn("Mattermost server 12.3.0", (self.root / "docs/licensing.md").read_text())
+        self.assertNotIn("12.2.0", (self.root / "docs/licensing.md").read_text())
 
     def test_server_image_must_match_tag(self):
         result = self.run_bump(

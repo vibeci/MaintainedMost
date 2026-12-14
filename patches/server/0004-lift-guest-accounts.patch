@@ -30,7 +30,7 @@ Guest account controls remain available in the System Console.
  7 files changed, 27 insertions(+), 77 deletions(-)
 
 diff --git a/server/channels/api4/role.go b/server/channels/api4/role.go
-index 1956002f..41f2498c 100644
+index 1956002ffc..41f2498cd5 100644
 --- a/server/channels/api4/role.go
 +++ b/server/channels/api4/role.go
 @@ -164,13 +164,8 @@ func patchRole(c *Context, w http.ResponseWriter, r *http.Request) {
@@ -62,7 +62,7 @@ index 1956002f..41f2498c 100644
  		oldRole.Name == model.ChannelAdminRoleId ||
  		oldRole.Name == model.SystemUserRoleId ||
 diff --git a/server/channels/api4/role_test.go b/server/channels/api4/role_test.go
-index 1c9df6b0..447442bd 100644
+index 1c9df6b0eb..447442bd4f 100644
 --- a/server/channels/api4/role_test.go
 +++ b/server/channels/api4/role_test.go
 @@ -392,19 +392,19 @@ func TestPatchRole(t *testing.T) {
@@ -91,10 +91,10 @@ index 1c9df6b0..447442bd 100644
  			license.Features.GuestAccountsPermissions = new(true)
  			th.App.Srv().SetLicense(license)
 diff --git a/server/channels/api4/team.go b/server/channels/api4/team.go
-index 021c3c6d..b34ed99b 100644
+index e41190a121..f70d40a3b1 100644
 --- a/server/channels/api4/team.go
 +++ b/server/channels/api4/team.go
-@@ -1783,11 +1783,7 @@ func inviteUsersToTeam(c *Context, w http.ResponseWriter, r *http.Request) {
+@@ -1739,11 +1739,7 @@ func inviteUsersToTeam(c *Context, w http.ResponseWriter, r *http.Request) {
  func inviteGuestsToChannels(c *Context, w http.ResponseWriter, r *http.Request) {
  	graceful := r.URL.Query().Get("graceful") != ""
  
@@ -107,7 +107,7 @@ index 021c3c6d..b34ed99b 100644
  	if !*c.App.Config().GuestAccountsSettings.Enable {
  		c.Err = model.NewAppError("Api4.InviteGuestsToChannels", "api.team.invite_guests_to_channels.disabled.error", nil, "", http.StatusNotImplemented)
  		return
-@@ -1816,13 +1812,6 @@ func inviteGuestsToChannels(c *Context, w http.ResponseWriter, r *http.Request)
+@@ -1772,13 +1768,6 @@ func inviteGuestsToChannels(c *Context, w http.ResponseWriter, r *http.Request)
  		return
  	}
  
@@ -122,10 +122,10 @@ index 021c3c6d..b34ed99b 100644
  	if err := json.NewDecoder(r.Body).Decode(&guestsInvite); err != nil {
  		c.Err = model.NewAppError("Api4.inviteGuestsToChannels", "api.team.invite_guests_to_channels.invalid_body.app_error", nil, "", http.StatusBadRequest).Wrap(err)
 diff --git a/server/channels/api4/team_test.go b/server/channels/api4/team_test.go
-index 10610eaa..0f6ce730 100644
+index 15a6ccb652..6026ed1de4 100644
 --- a/server/channels/api4/team_test.go
 +++ b/server/channels/api4/team_test.go
-@@ -4659,10 +4659,11 @@ func TestInviteGuestsToTeam(t *testing.T) {
+@@ -4573,10 +4573,11 @@ func TestInviteGuestsToTeam(t *testing.T) {
  
  	th.App.UpdateConfig(func(cfg *model.Config) { *cfg.ServiceSettings.EnableEmailInvitations = true })
  
@@ -138,7 +138,7 @@ index 10610eaa..0f6ce730 100644
  
  	th.App.Srv().SetLicense(model.NewTestLicense(""))
  	defer th.App.Srv().SetLicense(nil)
-@@ -4773,7 +4774,8 @@ func TestInviteGuest(t *testing.T) {
+@@ -4687,7 +4688,8 @@ func TestInviteGuest(t *testing.T) {
  	th.App.UpdateConfig(func(cfg *model.Config) { *cfg.GuestAccountsSettings.Enable = true })
  	th.App.UpdateConfig(func(cfg *model.Config) { *cfg.ServiceSettings.EnableEmailInvitations = true })
  
@@ -148,7 +148,7 @@ index 10610eaa..0f6ce730 100644
  		th.App.Srv().SetLicense(model.NewTestLicenseWithFalseDefaults("guest_accounts"))
  
  		guestsInvite := model.GuestsInvite{
-@@ -4786,9 +4788,8 @@ func TestInviteGuest(t *testing.T) {
+@@ -4700,9 +4702,8 @@ func TestInviteGuest(t *testing.T) {
  
  		res, err := th.SystemAdminClient.DoAPIPost(context.Background(), "/teams/"+th.BasicTeam.Id+"/invite-guests/email", string(buf))
  
@@ -161,10 +161,10 @@ index 10610eaa..0f6ce730 100644
  
  	t.Run("Guest Account available in license returns OK", func(t *testing.T) {
 diff --git a/server/channels/api4/user.go b/server/channels/api4/user.go
-index dc9ef59e..b60266fa 100644
+index f9316f0ff2..5aca19c0c8 100644
 --- a/server/channels/api4/user.go
 +++ b/server/channels/api4/user.go
-@@ -268,10 +268,7 @@ func createUser(c *Context, w http.ResponseWriter, r *http.Request) {
+@@ -269,10 +269,7 @@ func createUser(c *Context, w http.ResponseWriter, r *http.Request) {
  		auditRec.AddMeta("token_type", token.Type)
  
  		if token.Type == model.TokenTypeGuestInvitation {
@@ -176,7 +176,7 @@ index dc9ef59e..b60266fa 100644
  			if !*c.App.Config().GuestAccountsSettings.Enable {
  				c.Err = model.NewAppError("CreateUserWithToken", "api.user.create_user.guest_accounts.disabled.app_error", nil, "", http.StatusBadRequest)
  				return
-@@ -2243,10 +2240,7 @@ func login(c *Context, w http.ResponseWriter, r *http.Request) {
+@@ -2245,10 +2242,7 @@ func login(c *Context, w http.ResponseWriter, r *http.Request) {
  	}
  
  	if user.IsGuest() {
@@ -188,19 +188,20 @@ index dc9ef59e..b60266fa 100644
  		if !*c.App.Config().GuestAccountsSettings.Enable {
  			c.Err = model.NewAppError("login", "api.user.login.guest_accounts.disabled.error", nil, "", http.StatusUnauthorized)
  			return
-@@ -2432,9 +2426,9 @@ func getLoginType(c *Context, w http.ResponseWriter, r *http.Request) {
+@@ -2427,10 +2421,9 @@ func getLoginType(c *Context, w http.ResponseWriter, r *http.Request) {
  	// For the time being, we only support getting the login type when
  	// guest magic link is enabled. We can consider adding support for other
  	// login methods in the future, and this check may be removed.
+-	license := c.App.Channels().License()
 +	// Guest accounts are unlicensed here: config alone decides.
  	if !*c.App.Config().GuestAccountsSettings.EnableGuestMagicLink ||
 -		!*c.App.Config().GuestAccountsSettings.Enable ||
--		!*c.App.Channels().License().Features.GuestAccounts {
+-		license == nil || !*license.Features.GuestAccounts {
 +		!*c.App.Config().GuestAccountsSettings.Enable {
- 		w.WriteHeader(http.StatusNotFound)
+ 		c.Err = model.NewAppError("getLoginType", "api.user.login.guest_magic_link.disabled.error", nil, "", http.StatusNotFound)
  		return
  	}
-@@ -2486,14 +2480,7 @@ func getLoginType(c *Context, w http.ResponseWriter, r *http.Request) {
+@@ -2482,14 +2475,7 @@ func getLoginType(c *Context, w http.ResponseWriter, r *http.Request) {
  			return false
  		}
  
@@ -216,7 +217,7 @@ index dc9ef59e..b60266fa 100644
  		if !*c.App.Config().GuestAccountsSettings.EnableGuestMagicLink {
  			return false
  		}
-@@ -3543,23 +3530,12 @@ func demoteUserToGuest(c *Context, w http.ResponseWriter, r *http.Request) {
+@@ -3539,23 +3525,12 @@ func demoteUserToGuest(c *Context, w http.ResponseWriter, r *http.Request) {
  		return
  	}
  
@@ -242,10 +243,10 @@ index dc9ef59e..b60266fa 100644
  	model.AddEventParameterToAuditRec(auditRec, "user_id", c.Params.UserId)
  	defer c.LogAuditRec(auditRec)
 diff --git a/server/channels/api4/user_test.go b/server/channels/api4/user_test.go
-index 2e9ab1b2..356ca8b5 100644
+index 06a243f2b2..5a868084f3 100644
 --- a/server/channels/api4/user_test.go
 +++ b/server/channels/api4/user_test.go
-@@ -7806,21 +7806,12 @@ func TestDemoteUserToGuest(t *testing.T) {
+@@ -8883,21 +8883,12 @@ func TestDemoteUserToGuest(t *testing.T) {
  	user := th.BasicUser
  	user2 := th.BasicUser2
  
@@ -270,10 +271,10 @@ index 2e9ab1b2..356ca8b5 100644
  		require.NoError(t, err)
  	})
 diff --git a/server/channels/utils/license.go b/server/channels/utils/license.go
-index b9b8337c..f8707b08 100644
+index 82de91ac48..4fc7e931a8 100644
 --- a/server/channels/utils/license.go
 +++ b/server/channels/utils/license.go
-@@ -225,6 +225,11 @@ func GetClientLicense(l *model.License) map[string]string {
+@@ -226,6 +226,11 @@ func GetClientLicense(l *model.License) map[string]string {
  
  	props["IsLicensed"] = strconv.FormatBool(l != nil)
  
@@ -285,7 +286,7 @@ index b9b8337c..f8707b08 100644
  	if l != nil {
  		props["Id"] = l.Id
  		props["SkuName"] = l.SkuName
-@@ -254,8 +259,6 @@ func GetClientLicense(l *model.License) map[string]string {
+@@ -255,8 +260,6 @@ func GetClientLicense(l *model.License) map[string]string {
  		props["EmailNotificationContents"] = strconv.FormatBool(*l.Features.EmailNotificationContents)
  		props["MessageExport"] = strconv.FormatBool(*l.Features.MessageExport)
  		props["CustomPermissionsSchemes"] = strconv.FormatBool(*l.Features.CustomPermissionsSchemes)

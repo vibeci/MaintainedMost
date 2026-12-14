@@ -1,5 +1,5 @@
 diff --git a/server/activate.go b/server/activate.go
-index bbc7857..3208a81 100644
+index bbc78573..3208a81d 100644
 --- a/server/activate.go
 +++ b/server/activate.go
 @@ -12,7 +12,6 @@ import (
@@ -20,7 +20,7 @@ index bbc7857..3208a81 100644
  	if p.isSingleHandler() {
  		if err := p.cleanUpState(); err != nil {
 diff --git a/server/bot_api_test.go b/server/bot_api_test.go
-index 5e9f6c3..cb65c39 100644
+index 5e9f6c38..cb65c398 100644
 --- a/server/bot_api_test.go
 +++ b/server/bot_api_test.go
 @@ -11,7 +11,7 @@ import (
@@ -140,10 +140,10 @@ index 5e9f6c3..cb65c39 100644
  		mockAPI.On("GetConfig").Return(config).Once()
  		mockAPI.On("UploadData", us, mock.Anything).Return(fileInfo, nil).Once()
 diff --git a/server/configuration_test.go b/server/configuration_test.go
-index 9683a0e..3f6fd8a 100644
+index beb15d07..bd5303cf 100644
 --- a/server/configuration_test.go
 +++ b/server/configuration_test.go
-@@ -8,7 +8,7 @@ import (
+@@ -9,7 +9,7 @@ import (
  	"testing"
  
  	transcriber "github.com/mattermost/calls-transcriber/cmd/transcriber/config"
@@ -152,7 +152,7 @@ index 9683a0e..3f6fd8a 100644
  	pluginMocks "github.com/mattermost/mattermost-plugin-calls/server/mocks/github.com/mattermost/mattermost/server/public/plugin"
  	"github.com/mattermost/mattermost/server/public/plugin"
  
-@@ -223,13 +223,12 @@ func TestGetClientConfig(t *testing.T) {
+@@ -224,13 +224,12 @@ func TestGetClientConfig(t *testing.T) {
  		MattermostPlugin: plugin.MattermostPlugin{
  			API: mockAPI,
  		},
@@ -167,7 +167,7 @@ index 9683a0e..3f6fd8a 100644
  
  	clientCfg := p.getClientConfig(p.getConfiguration())
  
-@@ -245,14 +244,18 @@ func TestGetClientConfig(t *testing.T) {
+@@ -246,14 +245,18 @@ func TestGetClientConfig(t *testing.T) {
  	require.Equal(t, true, *clientCfg.AllowEnableCalls)
  	require.Equal(t, p.getConfiguration().DefaultEnabled, clientCfg.DefaultEnabled)
  
@@ -188,9 +188,18 @@ index 9683a0e..3f6fd8a 100644
  
  	// admin config
  	adminClientCfg := p.getAdminClientConfig(p.getConfiguration())
+@@ -278,7 +281,7 @@ func TestGetAdminClientConfigMasksManifestSecrets(t *testing.T) {
+ 		MattermostPlugin: plugin.MattermostPlugin{
+ 			API: mockAPI,
+ 		},
+-		licenseChecker: enterprise.NewLicenseChecker(mockAPI),
++		licenseChecker: license.NewChecker(mockAPI),
+ 	}
+ 
+ 	mockAPI.On("GetLicense").Return(&model.License{})
 diff --git a/server/license/checker.go b/server/license/checker.go
 new file mode 100644
-index 0000000..a2a31f8
+index 00000000..a2a31f80
 --- /dev/null
 +++ b/server/license/checker.go
 @@ -0,0 +1,40 @@
@@ -236,7 +245,7 @@ index 0000000..a2a31f8
 +func (c *Checker) GroupCallsAllowed() bool { return true }
 diff --git a/server/license/checker_test.go b/server/license/checker_test.go
 new file mode 100644
-index 0000000..371c695
+index 00000000..371c6955
 --- /dev/null
 +++ b/server/license/checker_test.go
 @@ -0,0 +1,21 @@
@@ -262,7 +271,7 @@ index 0000000..371c695
 +	}
 +}
 diff --git a/server/plugin.go b/server/plugin.go
-index dcdd343..46f34ec 100644
+index dcdd3432..46f34ecf 100644
 --- a/server/plugin.go
 +++ b/server/plugin.go
 @@ -15,8 +15,8 @@ import (
@@ -285,7 +294,7 @@ index dcdd343..46f34ec 100644
  	// configurationLock synchronizes access to the configuration.
  	configurationLock sync.RWMutex
 diff --git a/server/session_test.go b/server/session_test.go
-index 5f91672..4a48de8 100644
+index 3b86f2da..2a8e896f 100644
 --- a/server/session_test.go
 +++ b/server/session_test.go
 @@ -8,7 +8,7 @@ import (
@@ -297,7 +306,7 @@ index 5f91672..4a48de8 100644
  	"github.com/mattermost/mattermost-plugin-calls/server/public"
  
  	serverMocks "github.com/mattermost/mattermost-plugin-calls/server/mocks/github.com/mattermost/mattermost-plugin-calls/server/interfaces"
-@@ -439,7 +439,7 @@ func TestAddUserSession(t *testing.T) {
+@@ -491,7 +491,7 @@ func TestAddUserSession(t *testing.T) {
  		sessions: map[string]*session{},
  	}
  
@@ -306,7 +315,7 @@ index 5f91672..4a48de8 100644
  
  	store, tearDown := NewTestStore(t)
  	t.Cleanup(tearDown)
-@@ -451,11 +451,6 @@ func TestAddUserSession(t *testing.T) {
+@@ -503,11 +503,6 @@ func TestAddUserSession(t *testing.T) {
  		defer mockAPI.AssertExpectations(t)
  		defer mockMetrics.AssertExpectations(t)
  
@@ -318,7 +327,7 @@ index 5f91672..4a48de8 100644
  		var cs *callState
  		state, err := p.addUserSession(cs, model.NewPointer(false), "userID", "connID", "channelID", "", model.ChannelTypeOpen)
  		require.Nil(t, state)
-@@ -467,11 +462,6 @@ func TestAddUserSession(t *testing.T) {
+@@ -519,11 +514,6 @@ func TestAddUserSession(t *testing.T) {
  		defer mockMetrics.AssertExpectations(t)
  		defer ResetTestStore(t, p.store)
  
@@ -330,7 +339,7 @@ index 5f91672..4a48de8 100644
  		// We'd be starting a new call
  		mockMetrics.On("IncWebSocketEvent", "out", wsEventCallHostChanged).Once()
  		mockAPI.On("PublishWebSocketEvent", wsEventCallHostChanged, mock.Anything,
-@@ -506,58 +496,24 @@ func TestAddUserSession(t *testing.T) {
+@@ -558,58 +548,24 @@ func TestAddUserSession(t *testing.T) {
  		require.Equal(t, retState, retState2)
  	})
  
@@ -405,8 +414,30 @@ index 5f91672..4a48de8 100644
 +		}
  	})
  }
+diff --git a/server/slash_command_admin_test.go b/server/slash_command_admin_test.go
+index 7d7b99ff..12d56984 100644
+--- a/server/slash_command_admin_test.go
++++ b/server/slash_command_admin_test.go
+@@ -9,7 +9,7 @@ import (
+ 	"time"
+ 
+ 	"github.com/mattermost/mattermost-plugin-calls/server/db"
+-	"github.com/mattermost/mattermost-plugin-calls/server/enterprise"
++	"github.com/mattermost/mattermost-plugin-calls/server/license"
+ 	"github.com/mattermost/mattermost-plugin-calls/server/public"
+ 
+ 	serverMocks "github.com/mattermost/mattermost-plugin-calls/server/mocks/github.com/mattermost/mattermost-plugin-calls/server/interfaces"
+@@ -280,7 +280,7 @@ func TestAdminCommandsAutocomplete(t *testing.T) {
+ 	mockAPI := &pluginMocks.MockAPI{}
+ 	mockAPI.On("GetLicense").Return(&model.License{SkuShortName: "starter"})
+ 	mockAPI.On("GetConfig").Return(&model.Config{})
+-	p := &Plugin{licenseChecker: enterprise.NewLicenseChecker(mockAPI)}
++	p := &Plugin{licenseChecker: license.NewChecker(mockAPI)}
+ 
+ 	data := p.getAutocompleteData()
+ 	var triggers []string
 diff --git a/server/websocket_test.go b/server/websocket_test.go
-index 9ae3727..3489444 100644
+index 9ae3727b..3489444b 100644
 --- a/server/websocket_test.go
 +++ b/server/websocket_test.go
 @@ -16,7 +16,7 @@ import (

@@ -1,8 +1,8 @@
 diff --git a/server/configuration.go b/server/configuration.go
-index c6f07fc..bfe7285 100644
+index 5abd3a62..7460d5e3 100644
 --- a/server/configuration.go
 +++ b/server/configuration.go
-@@ -687,11 +687,42 @@ func (p *Plugin) ConfigurationWillBeSaved(newCfg *model.Config) (*model.Config,
+@@ -709,11 +709,42 @@ func (p *Plugin) ConfigurationWillBeSaved(newCfg *model.Config) (*model.Config,
  	return nil, nil
  }
  
@@ -47,7 +47,7 @@ index c6f07fc..bfe7285 100644
  		// override it since the plugin's default is now false.
 diff --git a/server/maintainedmost_configuration_test.go b/server/maintainedmost_configuration_test.go
 new file mode 100644
-index 0000000..8964cc8
+index 00000000..704c9eab
 --- /dev/null
 +++ b/server/maintainedmost_configuration_test.go
 @@ -0,0 +1,111 @@

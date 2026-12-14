@@ -1,8 +1,8 @@
 diff --git a/server/channels/api4/channel.go b/server/channels/api4/channel.go
-index 84d569e1..c2916340 100644
+index c11a43974a..4e7977aea7 100644
 --- a/server/channels/api4/channel.go
 +++ b/server/channels/api4/channel.go
-@@ -2969,12 +2969,9 @@ func channelMemberCountsByGroup(c *Context, w http.ResponseWriter, r *http.Reque
+@@ -3292,12 +3292,9 @@ func channelMemberCountsByGroup(c *Context, w http.ResponseWriter, r *http.Reque
  	}
  }
  
@@ -17,7 +17,7 @@ index 84d569e1..c2916340 100644
  	c.RequireChannelId()
  	if c.Err != nil {
  		return
-@@ -3009,11 +3006,6 @@ func getChannelModerations(c *Context, w http.ResponseWriter, r *http.Request) {
+@@ -3332,11 +3329,6 @@ func getChannelModerations(c *Context, w http.ResponseWriter, r *http.Request) {
  }
  
  func patchChannelModerations(c *Context, w http.ResponseWriter, r *http.Request) {
@@ -30,10 +30,10 @@ index 84d569e1..c2916340 100644
  	if c.Err != nil {
  		return
 diff --git a/webapp/channels/src/components/admin_console/team_channel_settings/channel/details/index.ts b/webapp/channels/src/components/admin_console/team_channel_settings/channel/details/index.ts
-index f8e3c334..ab2ecfdf 100644
+index 3842cf8bd1..e71a1600fd 100644
 --- a/webapp/channels/src/components/admin_console/team_channel_settings/channel/details/index.ts
 +++ b/webapp/channels/src/components/admin_console/team_channel_settings/channel/details/index.ts
-@@ -39,7 +39,7 @@ import {getTeam} from 'mattermost-redux/selectors/entities/teams';
+@@ -41,7 +41,7 @@ import {getTeam} from 'mattermost-redux/selectors/entities/teams';
  import {setNavigationBlocked} from 'actions/admin_actions';
  import {isChannelAccessControlEnabled} from 'selectors/general';
  
@@ -42,7 +42,7 @@ index f8e3c334..ab2ecfdf 100644
  
  import type {GlobalState} from 'types/store';
  
-@@ -59,8 +59,9 @@ function mapStateToProps(state: GlobalState, ownProps: OwnProps) {
+@@ -61,8 +61,9 @@ function mapStateToProps(state: GlobalState, ownProps: OwnProps) {
  
      const isLicensed = license?.IsLicensed === 'true';
  

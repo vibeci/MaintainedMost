@@ -1,8 +1,8 @@
 diff --git a/webapp/channels/src/components/sidebar/sidebar_category/sidebar_category.tsx b/webapp/channels/src/components/sidebar/sidebar_category/sidebar_category.tsx
-index 69867da6..f3b9b897 100644
+index e94b70a9dc..8fc9aec533 100644
 --- a/webapp/channels/src/components/sidebar/sidebar_category/sidebar_category.tsx
 +++ b/webapp/channels/src/components/sidebar/sidebar_category/sidebar_category.tsx
-@@ -263,7 +263,13 @@ export default class SidebarCategory extends React.PureComponent<Props, State> {
+@@ -269,7 +269,13 @@ export default class SidebarCategory extends React.PureComponent<Props, State> {
              return null;
          }
  

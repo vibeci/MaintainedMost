@@ -21,7 +21,7 @@ The enforced caps are defined in server/channels/app/limits.go.
  4 files changed, 21 insertions(+), 15 deletions(-)
 
 diff --git a/server/channels/api4/limits_test.go b/server/channels/api4/limits_test.go
-index b4d4d808..5ce42e18 100644
+index b4d4d8089f..5ce42e188a 100644
 --- a/server/channels/api4/limits_test.go
 +++ b/server/channels/api4/limits_test.go
 @@ -28,8 +28,10 @@ func TestGetServerLimits(t *testing.T) {
@@ -38,7 +38,7 @@ index b4d4d808..5ce42e18 100644
  		require.Equal(t, int64(0), serverLimits.LastAccessiblePostTime)
  	})
 diff --git a/server/channels/app/limits.go b/server/channels/app/limits.go
-index 45448e4b..7be39d71 100644
+index 45448e4b2b..8a906752a7 100644
 --- a/server/channels/app/limits.go
 +++ b/server/channels/app/limits.go
 @@ -10,8 +10,12 @@ import (
@@ -57,7 +57,7 @@ index 45448e4b..7be39d71 100644
  
  // GetServerLimits returns the server's seat/post-history limits. The license-derived
 diff --git a/server/channels/app/limits_test.go b/server/channels/app/limits_test.go
-index 4aa419e5..c55aee47 100644
+index 4aa419e524..c55aee47e8 100644
 --- a/server/channels/app/limits_test.go
 +++ b/server/channels/app/limits_test.go
 @@ -27,8 +27,8 @@ func TestGetServerLimits(t *testing.T) {
@@ -121,7 +121,7 @@ index 4aa419e5..c55aee47 100644
  }
  
 diff --git a/server/channels/app/user_limits_test.go b/server/channels/app/user_limits_test.go
-index 22de6150..a02003de 100644
+index 22de61502c..a02003de28 100644
 --- a/server/channels/app/user_limits_test.go
 +++ b/server/channels/app/user_limits_test.go
 @@ -39,7 +39,7 @@ func TestUpdateActiveWithUserLimits(t *testing.T) {

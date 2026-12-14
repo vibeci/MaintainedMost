@@ -1,8 +1,8 @@
 diff --git a/server/channels/app/oauth.go b/server/channels/app/oauth.go
-index eb0d4363..e3b2ece6 100644
+index 5ddbfd4772..cf905dd838 100644
 --- a/server/channels/app/oauth.go
 +++ b/server/channels/app/oauth.go
-@@ -1024,17 +1024,26 @@ func (a *App) GetAuthorizationCode(rctx request.CTX, w http.ResponseWriter, r *h
+@@ -1036,17 +1036,26 @@ func (a *App) GetAuthorizationCode(rctx request.CTX, w http.ResponseWriter, r *h
  
  	redirectURI := siteURL + "/signup/" + service + "/complete"
  
@@ -32,17 +32,17 @@ index eb0d4363..e3b2ece6 100644
 +	return authURL.String(), nil
  }
  
- func (a *App) AuthorizeOAuthUser(rctx request.CTX, w http.ResponseWriter, r *http.Request, service, code, state, redirectURI string) (io.ReadCloser, map[string]string, *model.User, *model.AppError) {
-@@ -1099,6 +1108,14 @@ func (a *App) AuthorizeOAuthUser(rctx request.CTX, w http.ResponseWriter, r *htt
+ // OAuthAuthorization is what exchanging an OAuth authorization code yields
+@@ -1123,6 +1132,14 @@ func (a *App) AuthorizeOAuthUser(rctx request.CTX, w http.ResponseWriter, r *htt
  
  	http.SetCookie(w, httpCookie)
  
 +	if exchanger, ok := provider.(einterfaces.OAuthCodeExchanger); ok {
 +		body, tokenUser, err := exchanger.Exchange(rctx, a.Config(), service, code, redirectURI, a.HTTPService())
 +		if err != nil {
-+			return nil, stateProps, nil, model.NewAppError("AuthorizeOAuthUser", "api.user.authorize_oauth_user.token_failed.app_error", nil, "", http.StatusUnauthorized).Wrap(err)
++			return nil, stateProps, model.NewAppError("AuthorizeOAuthUser", "api.user.authorize_oauth_user.token_failed.app_error", nil, "", http.StatusUnauthorized).Wrap(err)
 +		}
-+		return body, stateProps, tokenUser, nil
++		return &OAuthAuthorization{UserInfo: body, TokenUser: tokenUser}, stateProps, nil
 +	}
 +
  	p := url.Values{}
@@ -50,10 +50,10 @@ index eb0d4363..e3b2ece6 100644
  	p.Set("client_secret", *sso.Secret)
 diff --git a/server/channels/app/oauth_maintainedmost_test.go b/server/channels/app/oauth_maintainedmost_test.go
 new file mode 100644
-index 00000000..4d2737a2
+index 0000000000..3a33b930c6
 --- /dev/null
 +++ b/server/channels/app/oauth_maintainedmost_test.go
-@@ -0,0 +1,547 @@
+@@ -0,0 +1,551 @@
 +// Copyright (c) 2015-present Mattermost, Inc. All Rights Reserved.
 +// See LICENSE.txt for license information.
 +
@@ -141,7 +141,11 @@ index 00000000..4d2737a2
 +		cookie = "wrong-cookie"
 +	}
 +	r.AddCookie(&http.Cookie{Name: CookieOAuth, Value: cookie})
-+	return a.AuthorizeOAuthUser(request.TestContext(t), httptest.NewRecorder(), r, service, "auth-code", state, "https://mattermost.example/signup/"+service+"/complete")
++	auth, stateProps, appErr := a.AuthorizeOAuthUser(request.TestContext(t), httptest.NewRecorder(), r, service, "auth-code", state, "https://mattermost.example/signup/"+service+"/complete")
++	if auth == nil {
++		return nil, stateProps, nil, appErr
++	}
++	return auth.UserInfo, stateProps, auth.TokenUser, appErr
 +}
 +
 +func TestMaintainedMostOIDCCallback(t *testing.T) {
@@ -351,7 +355,7 @@ index 00000000..4d2737a2
 +			var err error
 +			a.ch.srv.userService, err = users.New(users.ServiceConfig{UserStore: us, SessionStore: &storemocks.SessionStore{}, OAuthStore: &storemocks.OAuthStore{}, ConfigFn: a.Config, LicenseFn: func() *model.License { return nil }})
 +			require.NoError(t, err)
-+			user, appErr := a.CompleteOAuth(request.TestContext(t), service, body, props, tokenUser)
++			user, _, appErr := a.CompleteOAuth(request.TestContext(t), service, &OAuthAuthorization{UserInfo: body, TokenUser: tokenUser}, props)
 +			require.Nil(t, appErr)
 +			require.Equal(t, dbUser.Id, user.Id)
 +			us.AssertExpectations(t)
@@ -510,12 +514,12 @@ index 00000000..4d2737a2
 +	tokenUser := &model.User{AuthData: model.NewPointer("person"), Email: "jane@allowed.example", EmailVerified: true}
 +	for _, claim := range []string{"", `,"email_verified":false`, `,"email_verified":null`, `,"email_verified":"true"`, `,"email_verified":1`} {
 +		body := `{"sub":"person","email":"jane@allowed.example"` + claim + `}`
-+		_, appErr := a.CreateOAuthUser(request.TestContext(t), model.ServiceOpenid, strings.NewReader(body), "", "", tokenUser)
++		_, _, appErr := a.CreateOAuthUser(request.TestContext(t), model.ServiceOpenid, strings.NewReader(body), "", "", tokenUser)
 +		require.NotNil(t, appErr)
 +		require.ErrorContains(t, appErr, "email_verified")
 +	}
 +	validBody := `{"sub":"person","email":"jane@allowed.example","email_verified":true}`
-+	_, appErr := a.CreateOAuthUser(request.TestContext(t), model.ServiceOpenid, strings.NewReader(validBody), "", "", nil)
++	_, _, appErr := a.CreateOAuthUser(request.TestContext(t), model.ServiceOpenid, strings.NewReader(validBody), "", "", nil)
 +	require.ErrorContains(t, appErr, "validated ID token")
 +	st.AssertNotCalled(t, "User")
 +
@@ -536,7 +540,7 @@ index 00000000..4d2737a2
 +	var err error
 +	a.ch.srv.userService, err = users.New(users.ServiceConfig{UserStore: us, SessionStore: &storemocks.SessionStore{}, OAuthStore: &storemocks.OAuthStore{}, ConfigFn: a.Config, LicenseFn: func() *model.License { return nil }})
 +	require.NoError(t, err)
-+	_, appErr = a.CreateOAuthUser(request.TestContext(t), model.ServiceOpenid, strings.NewReader(validBody), "", "", tokenUser)
++	_, _, appErr = a.CreateOAuthUser(request.TestContext(t), model.ServiceOpenid, strings.NewReader(validBody), "", "", tokenUser)
 +	require.ErrorIs(t, appErr, stop, "verified UserInfo reaches the actual persistence boundary")
 +	us.AssertExpectations(t)
 +}
@@ -603,7 +607,7 @@ index 00000000..4d2737a2
 +}
 diff --git a/server/channels/app/oauthproviders/openid/discovery.go b/server/channels/app/oauthproviders/openid/discovery.go
 new file mode 100644
-index 00000000..1b80a124
+index 0000000000..1b80a1245d
 --- /dev/null
 +++ b/server/channels/app/oauthproviders/openid/discovery.go
 @@ -0,0 +1,259 @@
@@ -868,7 +872,7 @@ index 00000000..1b80a124
 +}
 diff --git a/server/channels/app/oauthproviders/openid/discovery_test.go b/server/channels/app/oauthproviders/openid/discovery_test.go
 new file mode 100644
-index 00000000..6bd1c445
+index 0000000000..3116f7ebbb
 --- /dev/null
 +++ b/server/channels/app/oauthproviders/openid/discovery_test.go
 @@ -0,0 +1,322 @@
@@ -1196,7 +1200,7 @@ index 00000000..6bd1c445
 +}
 diff --git a/server/channels/app/oauthproviders/openid/exchange.go b/server/channels/app/oauthproviders/openid/exchange.go
 new file mode 100644
-index 00000000..ca4e3c25
+index 0000000000..ca4e3c2578
 --- /dev/null
 +++ b/server/channels/app/oauthproviders/openid/exchange.go
 @@ -0,0 +1,157 @@
@@ -1359,7 +1363,7 @@ index 00000000..ca4e3c25
 +}
 diff --git a/server/channels/app/oauthproviders/openid/idtoken.go b/server/channels/app/oauthproviders/openid/idtoken.go
 new file mode 100644
-index 00000000..2c8f5d68
+index 0000000000..2c8f5d6807
 --- /dev/null
 +++ b/server/channels/app/oauthproviders/openid/idtoken.go
 @@ -0,0 +1,86 @@
@@ -1451,7 +1455,7 @@ index 00000000..2c8f5d68
 +}
 diff --git a/server/channels/app/oauthproviders/openid/idtoken_test.go b/server/channels/app/oauthproviders/openid/idtoken_test.go
 new file mode 100644
-index 00000000..4cfb7031
+index 0000000000..4cfb7031e8
 --- /dev/null
 +++ b/server/channels/app/oauthproviders/openid/idtoken_test.go
 @@ -0,0 +1,114 @@
@@ -1571,7 +1575,7 @@ index 00000000..4cfb7031
 +}
 diff --git a/server/channels/app/oauthproviders/openid/openid.go b/server/channels/app/oauthproviders/openid/openid.go
 new file mode 100644
-index 00000000..f926888b
+index 0000000000..f926888b7f
 --- /dev/null
 +++ b/server/channels/app/oauthproviders/openid/openid.go
 @@ -0,0 +1,310 @@
@@ -1887,7 +1891,7 @@ index 00000000..f926888b
 +}
 diff --git a/server/channels/app/oauthproviders/openid/openid_test.go b/server/channels/app/oauthproviders/openid/openid_test.go
 new file mode 100644
-index 00000000..62b678c0
+index 0000000000..62b678c077
 --- /dev/null
 +++ b/server/channels/app/oauthproviders/openid/openid_test.go
 @@ -0,0 +1,223 @@
@@ -2116,7 +2120,7 @@ index 00000000..62b678c0
 +}
 diff --git a/server/channels/app/oauthproviders/openid/register.go b/server/channels/app/oauthproviders/openid/register.go
 new file mode 100644
-index 00000000..4283ce66
+index 0000000000..4283ce6612
 --- /dev/null
 +++ b/server/channels/app/oauthproviders/openid/register.go
 @@ -0,0 +1,18 @@
@@ -2139,7 +2143,7 @@ index 00000000..4283ce66
 +	einterfaces.RegisterOAuthProvider(model.ServiceOpenid, New())
 +}
 diff --git a/server/cmd/mattermost/main.go b/server/cmd/mattermost/main.go
-index 5fb4b4a0..38eb1a2f 100644
+index 5fb4b4a005..38eb1a2f31 100644
 --- a/server/cmd/mattermost/main.go
 +++ b/server/cmd/mattermost/main.go
 @@ -11,6 +11,7 @@ import (
@@ -2151,7 +2155,7 @@ index 5fb4b4a0..38eb1a2f 100644
  	// Enterprise Imports
  	_ "github.com/mattermost/mattermost/server/v8/enterprise"
 diff --git a/server/einterfaces/oauthproviders.go b/server/einterfaces/oauthproviders.go
-index 34ae59a3..53ad44a3 100644
+index 6c56216448..173c5b060b 100644
 --- a/server/einterfaces/oauthproviders.go
 +++ b/server/einterfaces/oauthproviders.go
 @@ -7,6 +7,7 @@ import (
@@ -2162,8 +2166,8 @@ index 34ae59a3..53ad44a3 100644
  	"github.com/mattermost/mattermost/server/public/shared/request"
  )
  
-@@ -17,6 +18,12 @@ type OAuthProvider interface {
- 	IsSameUser(rctx request.CTX, dbUser, oAuthUser *model.User) bool
+@@ -42,6 +43,12 @@ type OAuthClaimsProvider interface {
+ 	GetClaimValues(rctx request.CTX, in OAuthClaimsInput, claimPaths []string) (map[string][]string, error)
  }
  
 +// OAuthCodeExchanger lets a provider bind its token validation and HTTP policy
@@ -2176,32 +2180,34 @@ index 34ae59a3..53ad44a3 100644
  
  func RegisterOAuthProvider(name string, newProvider OAuthProvider) {
 diff --git a/server/go.mod b/server/go.mod
-index a274496a..b03397c5 100644
+index a563292f6b..d8db59c1c1 100644
 --- a/server/go.mod
 +++ b/server/go.mod
-@@ -80,6 +80,7 @@ require (
- 	golang.org/x/crypto v0.57.0
- 	golang.org/x/image v0.45.0
- 	golang.org/x/net v0.58.0
-+	golang.org/x/oauth2 v0.36.0
- 	golang.org/x/sync v0.23.0
- 	golang.org/x/sys v0.48.0
- 	golang.org/x/term v0.46.0
+@@ -83,6 +83,7 @@ require (
+ 	golang.org/x/crypto v0.58.0
+ 	golang.org/x/image v0.47.0
+ 	golang.org/x/net v0.62.0
++	golang.org/x/oauth2 v0.37.0
+ 	golang.org/x/sync v0.24.0
+ 	golang.org/x/sys v0.49.0
+ 	golang.org/x/term v0.47.0
 diff --git a/server/go.sum b/server/go.sum
-index 529f6063..0823d386 100644
+index 37c5bde063..01a7c3d79d 100644
 --- a/server/go.sum
 +++ b/server/go.sum
-@@ -720,6 +720,8 @@ golang.org/x/oauth2 v0.0.0-20180821212333-d2e6202438be/go.mod h1:N/0e6XlmueqKjAG
+@@ -643,6 +643,10 @@ golang.org/x/oauth2 v0.0.0-20180821212333-d2e6202438be/go.mod h1:N/0e6XlmueqKjAG
  golang.org/x/oauth2 v0.0.0-20181017192945-9dcd33a902f4/go.mod h1:N/0e6XlmueqKjAGxoOufVs8QHGRruUQn6yWY3a++T0U=
  golang.org/x/oauth2 v0.0.0-20181203162652-d668ce993890/go.mod h1:N/0e6XlmueqKjAGxoOufVs8QHGRruUQn6yWY3a++T0U=
  golang.org/x/oauth2 v0.0.0-20190226205417-e64efc72b421/go.mod h1:gOpvHmFTYa4IltrdGE7lF6nIHvwfUNPOp7c8zoXwtLw=
 +golang.org/x/oauth2 v0.36.0 h1:peZ/1z27fi9hUOFCAZaHyrpWG5lwe0RJEEEeH0ThlIs=
 +golang.org/x/oauth2 v0.36.0/go.mod h1:YDBUJMTkDnJS+A4BP4eZBjCqtokkg1hODuPjwiGPO7Q=
++golang.org/x/oauth2 v0.37.0 h1:JUlcxA8oAtauLfiH8FX2/FkAWHAdi0QtGCGc+hofE98=
++golang.org/x/oauth2 v0.37.0/go.mod h1:IxwZNxUULJmpBFf9K/9NTMSIfZZuvuTy1gGxhigP/58=
  golang.org/x/perf v0.0.0-20180704124530-6e6d33e29852/go.mod h1:JLpeXjPJfIyPr5TlbXLkXWLhP8nz10XfvxElABhCtcw=
  golang.org/x/sync v0.0.0-20180314180146-1d60e4601c6f/go.mod h1:RxMgew5VJxzue5/jJTE5uejpjVlOe/izrB70Jof72aM=
  golang.org/x/sync v0.0.0-20181108010431-42b317875d0f/go.mod h1:RxMgew5VJxzue5/jJTE5uejpjVlOe/izrB70Jof72aM=
 diff --git a/server/public/shared/httpservice/transport.go b/server/public/shared/httpservice/transport.go
-index abbc6c8d..205af4ce 100644
+index abbc6c8d72..205af4cee6 100644
 --- a/server/public/shared/httpservice/transport.go
 +++ b/server/public/shared/httpservice/transport.go
 @@ -19,3 +19,10 @@ func (t *MattermostTransport) RoundTrip(req *http.Request) (*http.Response, erro

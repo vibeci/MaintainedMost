@@ -1,8 +1,8 @@
 diff --git a/plugin.json b/plugin.json
-index fbfe90b..559d57b 100644
+index fcbf916f..0eb5edab 100644
 --- a/plugin.json
 +++ b/plugin.json
-@@ -229,6 +229,13 @@
+@@ -243,6 +243,13 @@
              "default": false,
              "help_text": "(Optional) When set to true, call recordings are enabled."
            },
@@ -17,10 +17,10 @@ index fbfe90b..559d57b 100644
              "key": "JobServiceURL",
              "display_name": "Job service URL",
 diff --git a/server/configuration.go b/server/configuration.go
-index ebf8ed7..0464956 100644
+index 7460d5e3..2d80d716 100644
 --- a/server/configuration.go
 +++ b/server/configuration.go
-@@ -118,6 +118,11 @@ type ClientConfig struct {
+@@ -124,6 +124,11 @@ type ClientConfig struct {
  	AllowScreenSharing *bool
  	// When set to true it enables the call recordings functionality
  	EnableRecordings *bool
@@ -32,7 +32,7 @@ index ebf8ed7..0464956 100644
  	// When set to true it enables the call transcriptions functionality
  	EnableTranscriptions *bool
  	// When set to true it enables the live captions functionality
-@@ -220,6 +225,9 @@ func (c *configuration) SetDefaults() {
+@@ -226,6 +231,9 @@ func (c *configuration) SetDefaults() {
  	if c.EnableRecordings == nil {
  		c.EnableRecordings = model.NewPointer(false)
  	}
@@ -42,7 +42,7 @@ index ebf8ed7..0464956 100644
  	if c.EnableTranscriptions == nil {
  		c.EnableTranscriptions = model.NewPointer(false)
  	}
-@@ -415,6 +423,10 @@ func (c *configuration) Clone() *configuration {
+@@ -423,6 +431,10 @@ func (c *configuration) Clone() *configuration {
  		cfg.EnableRecordings = model.NewPointer(*c.EnableRecordings)
  	}
  
@@ -53,7 +53,7 @@ index ebf8ed7..0464956 100644
  	if c.EnableTranscriptions != nil {
  		cfg.EnableTranscriptions = model.NewPointer(*c.EnableTranscriptions)
  	}
-@@ -496,6 +508,11 @@ func (c *configuration) recordingsEnabled() bool {
+@@ -504,6 +516,11 @@ func (c *configuration) recordingsEnabled() bool {
  	return false
  }
  
@@ -65,7 +65,7 @@ index ebf8ed7..0464956 100644
  func (c *configuration) transcriptionsEnabled() bool {
  	if c.recordingsEnabled() && c.EnableTranscriptions != nil && *c.EnableTranscriptions {
  		return true
-@@ -527,6 +544,7 @@ func (p *Plugin) getClientConfig(c *configuration) ClientConfig {
+@@ -535,6 +552,7 @@ func (p *Plugin) getClientConfig(c *configuration) ClientConfig {
  		NeedsTURNCredentials: model.NewPointer(c.TURNStaticAuthSecret != "" && len(c.ICEServersConfigs.getTURNConfigsForCredentials()) > 0),
  		AllowScreenSharing:   c.AllowScreenSharing,
  		EnableRecordings:     c.EnableRecordings,
@@ -75,7 +75,7 @@ index ebf8ed7..0464956 100644
  		MaxRecordingDuration: c.MaxRecordingDuration,
 diff --git a/server/maintainedmost_recording_test.go b/server/maintainedmost_recording_test.go
 new file mode 100644
-index 0000000..0429ee1
+index 00000000..0429ee18
 --- /dev/null
 +++ b/server/maintainedmost_recording_test.go
 @@ -0,0 +1,254 @@
@@ -334,7 +334,7 @@ index 0000000..0429ee1
 +	}
 +}
 diff --git a/server/recording_api.go b/server/recording_api.go
-index 377a89e..5eade22 100644
+index 377a89e0..5eade226 100644
 --- a/server/recording_api.go
 +++ b/server/recording_api.go
 @@ -21,7 +21,11 @@ import (
@@ -389,7 +389,7 @@ index 377a89e..5eade22 100644
  	if state.Recording != nil && state.Recording.EndAt == 0 {
  		return nil, http.StatusForbidden, fmt.Errorf("recording already in progress")
 diff --git a/server/websocket.go b/server/websocket.go
-index 3c87273..a34e436 100644
+index 3c872732..a34e436b 100644
 --- a/server/websocket.go
 +++ b/server/websocket.go
 @@ -837,6 +837,13 @@ func (p *Plugin) handleJoin(userID, connID, authSessionID string, joinData calls

@@ -1,8 +1,8 @@
 diff --git a/server/public/model/config.go b/server/public/model/config.go
-index 7f865ed8..68f5021b 100644
+index 24d364540e..867a01ecb5 100644
 --- a/server/public/model/config.go
 +++ b/server/public/model/config.go
-@@ -3699,8 +3699,10 @@ func (s *PluginSettings) SetDefaults(ls LogSettings) {
+@@ -3803,8 +3803,10 @@ func (s *PluginSettings) SetDefaults(ls LogSettings, ms MetricsSettings) {
  	}
  
  	if s.PluginStates[PluginIdAI] == nil {
@@ -14,11 +14,12 @@ index 7f865ed8..68f5021b 100644
 +		s.PluginStates[PluginIdAI] = &PluginState{Enable: false}
  	}
  
- 	if s.EnableMarketplace == nil {
+ 	if s.PluginStates[PluginIdMetrics] == nil && ms.Enable != nil && *ms.Enable {
 diff --git a/server/public/model/config_test.go b/server/public/model/config_test.go
+index a1c845fc9a..7121a935c1 100644
 --- a/server/public/model/config_test.go
 +++ b/server/public/model/config_test.go
-@@ -2881,20 +2881,20 @@ func TestConfigDefaultCallsPluginState(t *testing.T) {
+@@ -4496,20 +4496,20 @@ func TestConfigDefaultCallsPluginState(t *testing.T) {
  }
  
  func TestConfigDefaultAIPluginState(t *testing.T) {
@@ -43,7 +44,7 @@ diff --git a/server/public/model/config_test.go b/server/public/model/config_tes
  	})
  
  	t.Run("should not re-enable AI plugin after it has been disabled", func(t *testing.T) {
-@@ -2911,6 +2911,19 @@ func TestConfigDefaultAIPluginState(t *testing.T) {
+@@ -4526,6 +4526,19 @@ func TestConfigDefaultAIPluginState(t *testing.T) {
  		c1.SetDefaults()
  		assert.False(t, c1.PluginSettings.PluginStates["mattermost-ai"].Enable)
  	})

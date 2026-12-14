@@ -13,7 +13,7 @@ not work on Mattermost Cloud, which allows neither plugin uploads nor custom
 environment variables.
 
 - A compatible self-hosted server. The plugin manifest requires v12.0 or later;
-  the current integration target is the pinned server v12.0.1, not every later
+  the current integration target is the pinned server v12.2.0, not every later
   release.
 - System administrator access to the System Console
 - Shell or orchestration access for configuration and recovery
@@ -30,10 +30,10 @@ MaintainedMost Server, not this plugin.
 Choose a tested release from this repository's Releases page, or build the
 current pinned source using the [repository instructions](../README.md).
 Download its `maintainedmost-calls-*.tar.gz` and matching
-checksum. For bundle version 1000.12.6, the check is:
+checksum. For bundle version 1000.12.7, the check is:
 
 ```bash
-sha256sum -c maintainedmost-calls-1000.12.6.tar.gz.sha256
+sha256sum -c maintainedmost-calls-1000.12.7.tar.gz.sha256
 ```
 
 Then in Mattermost:

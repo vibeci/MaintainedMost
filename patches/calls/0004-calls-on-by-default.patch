@@ -1,5 +1,5 @@
 diff --git a/plugin.json b/plugin.json
-index fd820bf..fbfe90b 100644
+index 8617389d..fcbf916f 100644
 --- a/plugin.json
 +++ b/plugin.json
 @@ -82,7 +82,7 @@
@@ -9,13 +9,13 @@ index fd820bf..fbfe90b 100644
 -            "default": false,
 +            "default": true,
              "help_text": "When set to true, video calls are enabled in direct message channels."
-           }
-         ]
+           },
+           {
 diff --git a/server/configuration.go b/server/configuration.go
-index 3b2c712..8c48063 100644
+index 4b6e5a10..5abd3a62 100644
 --- a/server/configuration.go
 +++ b/server/configuration.go
-@@ -200,8 +200,10 @@ func (c *configuration) SetDefaults() {
+@@ -206,8 +206,10 @@ func (c *configuration) SetDefaults() {
  
  	c.AllowEnableCalls = model.NewPointer(true)
  
@@ -28,10 +28,10 @@ index 3b2c712..8c48063 100644
  	if c.MaxCallParticipants == nil {
  		c.MaxCallParticipants = model.NewPointer(0) // unlimited
 diff --git a/server/configuration_test.go b/server/configuration_test.go
-index 3f6fd8a..c66d152 100644
+index bd5303cf..0f13830c 100644
 --- a/server/configuration_test.go
 +++ b/server/configuration_test.go
-@@ -235,7 +235,7 @@ func TestGetClientConfig(t *testing.T) {
+@@ -236,7 +236,7 @@ func TestGetClientConfig(t *testing.T) {
  	// defaults
  	require.Equal(t, model.NewPointer(true), clientCfg.AllowEnableCalls)
  	require.Equal(t, p.getConfiguration().AllowEnableCalls, clientCfg.AllowEnableCalls)

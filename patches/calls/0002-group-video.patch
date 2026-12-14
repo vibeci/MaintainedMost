@@ -1,5 +1,5 @@
 diff --git a/standalone/src/init.ts b/standalone/src/init.ts
-index 58bd8cf..e73426b 100644
+index 58bd8cfc..e73426bc 100644
 --- a/standalone/src/init.ts
 +++ b/standalone/src/init.ts
 @@ -56,7 +56,6 @@ import {DesktopNotificationArgs, Store, WebAppUtils} from 'plugin/types/mattermo
@@ -20,11 +20,11 @@ index 58bd8cf..e73426b 100644
  
      connectCall(joinData, clientConfig, (ev) => {
 diff --git a/webapp/src/client.test.ts b/webapp/src/client.test.ts
-index 9241396..6e54dc3 100644
+index f9bde050..ccddb072 100644
 --- a/webapp/src/client.test.ts
 +++ b/webapp/src/client.test.ts
-@@ -564,4 +564,259 @@ describe('CallsClient', () => {
-             expect(newTrack.stop).toHaveBeenCalledTimes(1);
+@@ -575,4 +575,259 @@ describe('CallsClient', () => {
+             expect(client.emit).toHaveBeenCalledWith('error', VideoInputPermissionsError);
          });
      });
 +
@@ -284,7 +284,7 @@ index 9241396..6e54dc3 100644
 +    });
  });
 diff --git a/webapp/src/client.ts b/webapp/src/client.ts
-index d987eae..a5bc442 100644
+index 1cb80c19..32cd2fd7 100644
 --- a/webapp/src/client.ts
 +++ b/webapp/src/client.ts
 @@ -49,6 +49,27 @@ export const DefaultVideoTrackOptions: MediaTrackConstraints = {
@@ -333,7 +333,7 @@ index d987eae..a5bc442 100644
      public currentAudioInputDevice: MediaDeviceInfo | null = null;
      public currentAudioOutputDevice: MediaDeviceInfo | null = null;
      public currentVideoInputDevice: MediaDeviceInfo | null = null;
-@@ -101,7 +131,8 @@ export default class CallsClient extends EventEmitter {
+@@ -105,7 +135,8 @@ export default class CallsClient extends EventEmitter {
          this.videoSenderTrackID = '';
          this.streams = [];
          this.remoteVoiceTracks = [];
@@ -343,7 +343,7 @@ index d987eae..a5bc442 100644
          this.stream = null;
          this.audioDevices = {inputs: [], outputs: []};
          this.videoDevices = [];
-@@ -542,6 +573,8 @@ export default class CallsClient extends EventEmitter {
+@@ -548,6 +579,8 @@ export default class CallsClient extends EventEmitter {
  
              this.peer = peer;
  
@@ -352,7 +352,7 @@ index d987eae..a5bc442 100644
              this.collectICEStats();
  
              this.rtcMonitor = new RTCMonitor({
-@@ -615,9 +648,11 @@ export default class CallsClient extends EventEmitter {
+@@ -621,9 +654,11 @@ export default class CallsClient extends EventEmitter {
                  // Handle video tracks based on type
                  if (videoTracks.length > 0) {
                      if (trackInfo?.type === 'video') {
@@ -367,7 +367,7 @@ index d987eae..a5bc442 100644
                      } else if (trackInfo?.type === 'screen') {
                          logDebug('received screen track, emitting as remoteScreenStream');
                          this.emit('remoteScreenStream', remoteStream);
-@@ -667,6 +702,8 @@ export default class CallsClient extends EventEmitter {
+@@ -673,6 +708,8 @@ export default class CallsClient extends EventEmitter {
          this.removeAllListeners('connect');
          this.removeAllListeners('remoteVoiceStream');
          this.removeAllListeners('remoteScreenStream');
@@ -376,7 +376,7 @@ index d987eae..a5bc442 100644
          this.removeAllListeners('localScreenStream');
          this.removeAllListeners('localVideoStream');
          this.removeAllListeners('devicechange');
-@@ -683,6 +720,13 @@ export default class CallsClient extends EventEmitter {
+@@ -689,6 +726,13 @@ export default class CallsClient extends EventEmitter {
          this.removeAllListeners('video_off');
          window.removeEventListener('beforeunload', this.onBeforeUnload);
          navigator.mediaDevices?.removeEventListener('devicechange', this.onDeviceChange);
@@ -390,7 +390,7 @@ index d987eae..a5bc442 100644
          this.segmenter?.stop();
          this.segmenter = null;
          persistClientLogs();
-@@ -958,13 +1002,136 @@ export default class CallsClient extends EventEmitter {
+@@ -972,13 +1016,136 @@ export default class CallsClient extends EventEmitter {
          return new MediaStream([this.remoteScreenTrack]);
      }
  
@@ -532,7 +532,7 @@ index d987eae..a5bc442 100644
          const tracks = [];
          for (const track of this.remoteVoiceTracks) {
 diff --git a/webapp/src/components/call_widget/component.test.tsx b/webapp/src/components/call_widget/component.test.tsx
-index e3a403f..f137c82 100644
+index e3a403f5..f137c821 100644
 --- a/webapp/src/components/call_widget/component.test.tsx
 +++ b/webapp/src/components/call_widget/component.test.tsx
 @@ -106,7 +106,6 @@ const props: Props = {
@@ -692,7 +692,7 @@ index e3a403f..f137c82 100644
  
      test('a ringing DM call with video disabled keeps the audio-only header and renders no tiles', () => {
 diff --git a/webapp/src/components/call_widget/component.tsx b/webapp/src/components/call_widget/component.tsx
-index 79e2f09..0d10275 100644
+index 79e2f091..0d10275e 100644
 --- a/webapp/src/components/call_widget/component.tsx
 +++ b/webapp/src/components/call_widget/component.tsx
 @@ -53,7 +53,7 @@ import VideoOnIcon from 'src/components/icons/video_on';
@@ -1149,7 +1149,7 @@ index 79e2f09..0d10275 100644
                  ref={videoElRefCb}
                  autoPlay={true}
 diff --git a/webapp/src/components/call_widget/index.ts b/webapp/src/components/call_widget/index.ts
-index d08d6a6..c1cfc15 100644
+index d08d6a65..c1cfc154 100644
 --- a/webapp/src/components/call_widget/index.ts
 +++ b/webapp/src/components/call_widget/index.ts
 @@ -4,7 +4,7 @@
@@ -1193,7 +1193,7 @@ index d08d6a6..c1cfc15 100644
          isAdmin: isCurrentUserSystemAdmin(state),
          isDMCalling: isCurrentDMCallInCallingState(state),
 diff --git a/webapp/src/components/expanded_view/index.ts b/webapp/src/components/expanded_view/index.ts
-index 764d931..c981743 100644
+index 764d931b..c9817431 100644
 --- a/webapp/src/components/expanded_view/index.ts
 +++ b/webapp/src/components/expanded_view/index.ts
 @@ -94,7 +94,7 @@ const mapStateToProps = (state: GlobalState) => {
@@ -1206,18 +1206,18 @@ index 764d931..c981743 100644
          isDMCalling: isCurrentDMCallInCallingState(state),
          clientConnecting: clientConnecting(state),
 diff --git a/webapp/src/index.tsx b/webapp/src/index.tsx
-index acd1d78..a1d3513 100644
+index 4345c586..3d81f37f 100644
 --- a/webapp/src/index.tsx
 +++ b/webapp/src/index.tsx
-@@ -167,7 +167,6 @@ import {
+@@ -168,7 +168,6 @@ import {
      getUserIDsForSessions,
      getWSConnectionURL,
      isCallsPopOut,
 -    isDMChannel,
+     logClientEnvironment,
      playSound,
      sendDesktopEvent,
-     setCallsGlobalCSSVars,
-@@ -711,7 +710,7 @@ export default class Plugin {
+@@ -718,7 +717,7 @@ export default class Plugin {
                      enableAV1: callsConfig(state).EnableAV1,
                      dcSignaling: callsConfig(state).EnableDCSignaling,
                      dcLocking: hasDCSignalingLockSupport(callsVersionInfo(state)),

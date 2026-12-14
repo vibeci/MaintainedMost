@@ -1,5 +1,5 @@
 diff --git a/server/job_service.go b/server/job_service.go
-index 0bbdfd9..88ed644 100644
+index 0bbdfd98..88ed6448 100644
 --- a/server/job_service.go
 +++ b/server/job_service.go
 @@ -360,6 +360,10 @@ func applyEnvOverrides(inputData job.InputData, prefix string) {
@@ -25,7 +25,7 @@ index 0bbdfd9..88ed644 100644
  	// We still need to set the runner above in case they are enabled at a later point.
 diff --git a/server/maintainedmost_transcriber_test.go b/server/maintainedmost_transcriber_test.go
 new file mode 100644
-index 0000000..43b8df9
+index 00000000..a832fb3f
 --- /dev/null
 +++ b/server/maintainedmost_transcriber_test.go
 @@ -0,0 +1,295 @@
