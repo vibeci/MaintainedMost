@@ -1,0 +1,9 @@
+{
+  "commit": "ba2d732af9327de49671be46a5263b73a288532a",
+  "verdict": "clean",
+  "confidence": 1,
+  "summary": "merge commit adds nothing beyond git's automatic merge of its parents (the merged commits are reviewed individually)",
+  "stage": "trivial",
+  "version": "review-v1",
+  "time": "2026-11-24T22:32:04.767918461Z"
+}

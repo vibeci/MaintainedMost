@@ -1,0 +1,36 @@
+{
+  "repo": "maintainedmost",
+  "last_upstream_tip": "3aef7262c0d3ad3d2817797272c7c3d8caf09b0b",
+  "last_fork_head": "3837a25eedb48f0fc2c81492dc17186546743a78",
+  "last_result": "error",
+  "last_message": "review: triage: llm call: llm api error (HTTP 402): insufficient_balance: balance too low for this request — deposit USDC to continue",
+  "last_job": "maintainedmost-20261214-142214-c9c834",
+  "last_attempt": "2026-12-14T14:22:12.774459819Z",
+  "failure": {
+    "kind": "error",
+    "fork_head": "3837a25eedb48f0fc2c81492dc17186546743a78",
+    "target": "3aef7262c0d3ad3d2817797272c7c3d8caf09b0b",
+    "count": 5,
+    "streak": 89,
+    "first_at": "2026-12-11T15:17:40.358302983Z",
+    "last_at": "2026-12-14T14:22:17.791695719Z",
+    "next_retry": "2026-12-14T18:21:12.774459819Z",
+    "error": "review: triage: llm call: llm api error (HTTP 402): insufficient_balance: balance too low for this request — deposit USDC to continue",
+    "alerted": true
+  },
+  "proposal": {
+    "base": "953e0f14a0553224d17f07f18db9bd934a4c3511",
+    "upstream": "dc748b9ead1efd4ddc549e1fc3c59ce06ad675cf",
+    "target": "dc748b9ead1efd4ddc549e1fc3c59ce06ad675cf",
+    "commit": "a95362fa5ab3b38a3db0f5021d0534b57ad596da",
+    "job_id": "maintainedmost-20261024-044453-ddbb6c",
+    "time": "2026-10-24T04:56:09.900562312Z"
+  },
+  "usage": {
+    "input_tokens": 87447593,
+    "output_tokens": 229215,
+    "cache_read_tokens": 58268133,
+    "cache_write_tokens": 0,
+    "calls": 1146
+  }
+}
