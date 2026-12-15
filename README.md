@@ -28,6 +28,12 @@ There is no separate website or hosted-service offering.
 | Guest accounts and channel moderation | Licence gates removed | Administrator settings and permissions still apply |
 | User limits | 200,000 soft / 250,000 hard | A raised limit, not a capacity guarantee |
 | Message history | No licence-based history cap | Inherited from unlicensed Team Edition |
+| Custom profile attributes | Licence gate removed | System Console > System Attributes > Attribute Management |
+| Custom user groups and group mentions | Licence gates removed | `EnableCustomGroups` and group-mention permissions still apply |
+| Message acknowledgements and persistent notifications | Licence gates removed | Message priority settings still apply |
+| Scheduled messages and channel bookmarks | Licence gates removed | `ScheduledPosts` and bookmark permissions still apply |
+| Permission schemes, system-wide notifications, thread moves, user report export | Licence gates removed | Administrator permissions and settings still apply |
+| Enterprise upsells | Hidden | No feature-discovery pages, lock badges, trial prompts, "Contact sales" or Enterprise-binary upgrade |
 
 LDAP, SAML and other private enterprise implementations are not supplied.
 Removing a menu's licence check does not make its missing backend appear.
