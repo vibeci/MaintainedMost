@@ -22,7 +22,7 @@ BASE_ENV = {
     "TRANSCRIBER_TAG": "c09a9a3c88ea29b2560002999f9b48e7d92f515f",
     "TRANSCRIBER_BRANCH": "master",
     "GO_VERSION": "1.27.4",
-    "NODE_VERSION": "24",
+    "NODE_VERSION": "24.11.1",
     "CALLS_VERSION": "1000.12.7",
 }
 
