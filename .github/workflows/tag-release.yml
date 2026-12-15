@@ -28,6 +28,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          # Otherwise checkout's read-only GITHUB_TOKEN header wins over the
+          # App token in the push URL and the tag push gets a 403.
+          persist-credentials: false
       - name: Compute the next version
         id: version
         env:
