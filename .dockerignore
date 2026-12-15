@@ -14,7 +14,6 @@ node_modules
 **/.secrets
 secrets
 **/secrets
-maintenance/models.json
 config/private.json
 config/local.json
 config/credentials.json

@@ -219,22 +219,6 @@ class WorkflowStructureTests(unittest.TestCase):
     def read(self, name):
         return (ROOT / ".github/workflows" / name).read_text()
 
-    def test_upgrade_opens_bot_prs_and_routes_conflicts(self):
-        workflow = self.read("upgrade.yml")
-        self.assertIn("workflow_run", workflow)
-        self.assertIn("pull-requests: write", workflow)
-        self.assertIn("upgrade-attempt.sh", workflow)
-        self.assertIn("bot/upgrade-", workflow)
-        self.assertIn("needs-agent", workflow)
-        self.assertIn("Closes #", workflow)
-
-    def test_auto_merge_only_touches_bot_branches(self):
-        workflow = self.read("auto-merge.yml")
-        self.assertIn("bot/upgrade-", workflow)
-        self.assertIn("github-actions", workflow)
-        self.assertIn("vibeci-viber", workflow)
-        self.assertIn("--merge", workflow)
-
     def test_tag_release_fires_on_pin_changes(self):
         workflow = self.read("tag-release.yml")
         self.assertIn("upstream.env", workflow)

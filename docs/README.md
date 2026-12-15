@@ -104,4 +104,4 @@ secrets or sensitive exploit details in an issue.
 - [Troubleshooting](troubleshooting.md), when calls do not connect.
 - [Licensing and legality](licensing.md), what this does and does not change
   about your licence position.
-- [Automated maintenance](maintenance.md), VibeCI provisioning, scope and gates.
+- [Automated maintenance](maintenance.md): the vibeci-freehand loop, release automation and scope.

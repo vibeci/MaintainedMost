@@ -15,7 +15,6 @@ build/
 .envrc
 .secrets/
 secrets/
-/maintenance/models.json
 /config.json
 /config.private.json
 /config.local.json

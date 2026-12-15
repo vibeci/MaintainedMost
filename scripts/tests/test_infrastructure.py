@@ -22,8 +22,8 @@ class InfrastructureTests(unittest.TestCase):
         (self.root / "scripts").mkdir()
         for name in ("lib.sh", "check-upstream.sh", "build-server.sh", "build-calls.sh", "build-image.sh", "build-transcriber.sh", "test-component.sh", "check-go-tests.py", "image-refs.py"):
             shutil.copy2(ROOT / "scripts" / name, self.root / "scripts" / name)
-        (self.root / "maintenance").mkdir()
-        shutil.copy2(ROOT / "maintenance/required-tests.json", self.root / "maintenance/required-tests.json")
+        (self.root / "ci").mkdir()
+        shutil.copy2(ROOT / "ci/required-tests.json", self.root / "ci/required-tests.json")
         (self.root / "upstream.env").write_text(
             "SERVER_TAG=v1.9.0\nSERVER_COMMIT=" + "a" * 40 + "\n"
             "SERVER_IMAGE=registry.invalid/server:1.9.0\n"
@@ -376,7 +376,7 @@ if sys.argv[1:] == ['env', 'GOHOSTOS']: print('linux')
 elif sys.argv[1:] == ['env', 'GOHOSTARCH']: print('amd64')
 elif sys.argv[1] == 'test':
     suite = {'./channels/api4': 'server-api', './channels/app/oauthproviders/openid': 'server-oidc', './config': 'server-config', './model': 'server-model'}[sys.argv[-1]]
-    inventory = json.loads((Path(os.environ['COMMAND_LOG']).parent / 'maintenance/required-tests.json').read_text())
+    inventory = json.loads((Path(os.environ['COMMAND_LOG']).parent / 'ci/required-tests.json').read_text())
     for package, tests in inventory[suite].items():
         for test in tests: print(json.dumps({'Action': 'pass', 'Package': package, 'Test': test}))
         print(json.dumps({'Action': 'pass', 'Package': package}))
@@ -418,7 +418,7 @@ elif sys.argv[1:] == ['env', 'GOHOSTARCH']: print('amd64')
 elif sys.argv[1] == 'test':
     assert Path('server/manifest.go').exists()
     assert Path('webapp/src/manifest.ts').exists()
-    inventory = json.loads((Path(os.environ['COMMAND_LOG']).parent / 'maintenance/required-tests.json').read_text())
+    inventory = json.loads((Path(os.environ['COMMAND_LOG']).parent / 'ci/required-tests.json').read_text())
     for package, tests in inventory['calls'].items():
         for test in tests: print(json.dumps({'Action': 'pass', 'Package': package, 'Test': test}))
         print(json.dumps({'Action': 'pass', 'Package': package}))
@@ -544,17 +544,12 @@ class TestGateTests(unittest.TestCase):
         paths.extend(path for path in (ROOT / ".github").rglob("*") if path.is_file())
         paths.extend((ROOT / "patches").glob("*/*.patch"))
         retired_links = r"(?i)\b(?:[a-z0-9-]+\.)?mattermore\.dev\b|(?:github\.com|raw\.githubusercontent\.com|ghcr\.io)/dennisklappe/mattermore\b"
-        upstream_pointer = "https://github.com/dennisklappe/mattermore.git"
         for path in paths:
             with self.subTest(path=path.relative_to(ROOT)):
                 content = path.read_text()
                 if path.suffix == ".patch":
                     # Removed lines describe upstream/history, not shipped behavior.
                     content = "\n".join(line for line in content.splitlines() if not line.startswith("-"))
-                if path == ROOT / ".github/vibeci.jsonc":
-                    # The canonical maintenance config must name the upstream
-                    # it merges from; that functional pointer is not a retired link.
-                    content = content.replace(upstream_pointer, "")
                 self.assertNotRegex(content, retired_links)
 
     def test_retired_website_has_no_workflow_hooks(self):
