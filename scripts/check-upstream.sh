@@ -32,10 +32,16 @@ if [ "$component" = transcriber ]; then
     output branch "$TRANSCRIBER_BRANCH"
 else
     refs="$(git ls-remote --tags --refs "$url")"
+    # <COMPONENT>_MAJOR caps the tracked major line (e.g. CALLS_MAJOR=1 keeps
+    # taking v1 releases automatically while a v2 rearchitecture is out of scope).
+    major_var="$(echo "$component" | tr '[:lower:]' '[:upper:]')_MAJOR"
     # Numeric tuple ordering is portable to macOS and ignores prerelease tags.
-    latest="$(printf '%s\n' "$refs" | python3 -c '
-import re, sys
+    latest="$(printf '%s\n' "$refs" | MAJOR="${!major_var:-}" python3 -c '
+import os, re, sys
+major = os.environ.get("MAJOR", "")
 tags = [m.group(1) for line in sys.stdin if (m := re.search(r"refs/tags/(v[0-9]+\.[0-9]+\.[0-9]+)$", line.strip()))]
+if major:
+    tags = [tag for tag in tags if tag[1:].split(".")[0] == major]
 if not tags:
     sys.exit("no stable tags found")
 print(max(tags, key=lambda tag: tuple(map(int, tag[1:].split(".")))))
