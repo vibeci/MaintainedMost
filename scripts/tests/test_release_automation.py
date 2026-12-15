@@ -225,6 +225,8 @@ class WorkflowStructureTests(unittest.TestCase):
         self.assertIn("next-version.sh", workflow)
         self.assertIn("create-github-app-token", workflow)
         self.assertIn("VIBECI_APP", workflow)
+        self.assertIn("patches/**", workflow)
+        self.assertIn("git diff --quiet", workflow)
 
 
 if __name__ == "__main__":

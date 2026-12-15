@@ -1,11 +1,11 @@
 name: MaintainedMost Tag Release
 
-# Tags the next release whenever pin changes land on main. The tag push uses
+# Tags the next release whenever pin or shipped-content changes land on main. The tag push uses
 # the App installation token (not GITHUB_TOKEN) so the Release workflow fires.
 on:
   push:
     branches: [main]
-    paths: ['upstream.env']
+    paths: ['upstream.env', 'patches/**', 'Containerfile', 'config/**', 'brand/**']
   workflow_dispatch:
     inputs:
       version:
@@ -43,9 +43,14 @@ jobs:
           else
             git show "${latest}:upstream.env" > "$RUNNER_TEMP/old-upstream.env"
             if ! version="$(./scripts/next-version.sh "$RUNNER_TEMP/old-upstream.env" upstream.env "$latest")"; then
-              echo 'Pins match the latest release; nothing to tag.'
-              echo "version=" >> "$GITHUB_OUTPUT"
-              exit 0
+              # Same pins, but patches or other shipped content changed: a patch release.
+              if git diff --quiet "$latest" HEAD -- patches Containerfile config brand; then
+                echo 'Pins and shipped content match the latest release; nothing to tag.'
+                echo "version=" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              IFS=. read -r major minor patch <<<"${latest#v}"
+              version="v${major}.${minor}.$((patch + 1))"
             fi
           fi
           [[ "$version" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || {
