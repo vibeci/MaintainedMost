@@ -1,18 +1,18 @@
 diff --git a/server/public/model/config.go b/server/public/model/config.go
-index 711f6eca..9d27ea74 100644
+index 68511629c8..8a7430464f 100644
 --- a/server/public/model/config.go
 +++ b/server/public/model/config.go
-@@ -141,7 +141,7 @@ const (
+@@ -145,7 +145,7 @@ const (
  	ServiceSettingsDefaultMaxURLLength           = 2048
  	ServiceSettingsMaxUniqueReactionsPerPost     = 500
  
 -	TeamSettingsDefaultSiteName              = "Mattermost"
 +	TeamSettingsDefaultSiteName              = "MaintainedMost"
- 	TeamSettingsDefaultMaxUsersPerTeam       = 50
+ 	TeamSettingsDefaultMaxUsersPerTeam       = 0
+ 	TeamSettingsDefaultMaxChannelsPerTeam    = 0
  	TeamSettingsDefaultCustomBrandText       = ""
- 	TeamSettingsDefaultCustomDescriptionText = ""
 diff --git a/webapp/channels/src/components/common/svg_images_components/logo_dark_blue_svg.tsx b/webapp/channels/src/components/common/svg_images_components/logo_dark_blue_svg.tsx
-index 523e2056..6c103b72 100644
+index 523e205632..96e723946a 100644
 --- a/webapp/channels/src/components/common/svg_images_components/logo_dark_blue_svg.tsx
 +++ b/webapp/channels/src/components/common/svg_images_components/logo_dark_blue_svg.tsx
 @@ -1,4 +1,5 @@
@@ -81,7 +81,7 @@ index 523e2056..6c103b72 100644
      </Svg>
  );
 diff --git a/webapp/channels/src/components/header_footer_route/header.tsx b/webapp/channels/src/components/header_footer_route/header.tsx
-index dda43fb5..3f87f2bd 100644
+index eed6a84af9..832a2b693d 100644
 --- a/webapp/channels/src/components/header_footer_route/header.tsx
 +++ b/webapp/channels/src/components/header_footer_route/header.tsx
 @@ -24,7 +24,7 @@ const Header = ({alternateLink, backButtonURL, onBackButtonClick}: HeaderProps)
@@ -103,7 +103,7 @@ index dda43fb5..3f87f2bd 100644
              title = '';
          } else {
 diff --git a/webapp/channels/src/components/widgets/icons/mattermost_logo.tsx b/webapp/channels/src/components/widgets/icons/mattermost_logo.tsx
-index 7543811f..edef1c62 100644
+index 7543811f65..fb4e1c7107 100644
 --- a/webapp/channels/src/components/widgets/icons/mattermost_logo.tsx
 +++ b/webapp/channels/src/components/widgets/icons/mattermost_logo.tsx
 @@ -1,10 +1,12 @@
@@ -164,7 +164,7 @@ index 7543811f..edef1c62 100644
 -    clipRule: 'evenodd',
 -};
 diff --git a/webapp/channels/src/root.html b/webapp/channels/src/root.html
-index cd167bfc..05801630 100644
+index 4e158f953a..d64b732f02 100644
 --- a/webapp/channels/src/root.html
 +++ b/webapp/channels/src/root.html
 @@ -7,7 +7,7 @@

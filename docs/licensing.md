@@ -12,10 +12,10 @@ present in the [pinned FAQ](https://github.com/mattermost/mattermost/blob/3acb3a
 
 The actual source licence files say otherwise:
 
-- [Mattermost server 12.0.1](https://github.com/mattermost/mattermost/blob/987e57120dca630dadbcd2638064ab66a02bb81e/LICENSE.txt#L9-L15)
+- [Mattermost server 12.2.0](https://github.com/mattermost/mattermost/blob/e365ec74159c51a710616bf4bd9f0563b7a9be78/LICENSE.txt#L9-L15)
   grants use under the Free Software Foundation's **GNU AGPL v3.0**, subject to
   its listed exceptions, or under a commercial licence.
-- [Calls 1.12.6](https://github.com/mattermost/mattermost-plugin-calls/blob/b8a43a461f6a15ebd5229d08098a34b71f659b3c/LICENSE.txt#L9-L14)
+- [Calls 1.12.7](https://github.com/mattermost/mattermost-plugin-calls/blob/08df5c290b5d8326e9e9b240d7cab401b6878882/LICENSE.txt#L9-L14)
   likewise explicitly names **GNU AGPL v.3.0** or a commercial licence.
 - Mattermost's [first published LICENSE.txt in June 2015](https://github.com/mattermost/mattermost/blob/3c5760f5a298d701035d4d3ee3abbb626c614970/LICENSE.txt)
   already named GNU AGPL v3.0. The server 11.11.0 licence used by the original

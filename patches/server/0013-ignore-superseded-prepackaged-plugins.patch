@@ -1,8 +1,8 @@
 diff --git a/server/channels/app/plugin.go b/server/channels/app/plugin.go
-index b9792215..437c12c6 100644
+index c555b9b88d..3d52a7fed8 100644
 --- a/server/channels/app/plugin.go
 +++ b/server/channels/app/plugin.go
-@@ -900,6 +900,34 @@ func (ch *Channels) getPluginsFromFilePaths(fileStorePaths []string) map[string]
+@@ -926,6 +926,34 @@ func (ch *Channels) getPluginsFromFilePaths(fileStorePaths []string) map[string]
  //
  // If enabled, prepackaged plugins are installed or upgraded locally. A list of transitionally
  // prepackaged plugins is also collected for later persistence to the filestore.
@@ -37,7 +37,7 @@ index b9792215..437c12c6 100644
  func (ch *Channels) processPrepackagedPlugins(prepackagedPluginsDir string) error {
  	logger := ch.srv.Log()
  	logger.Info("Processing prepackaged plugin")
-@@ -917,6 +945,10 @@ func (ch *Channels) processPrepackagedPlugins(prepackagedPluginsDir string) erro
+@@ -943,6 +971,10 @@ func (ch *Channels) processPrepackagedPlugins(prepackagedPluginsDir string) erro
  
  	var fileStorePaths []string
  	err := filepath.Walk(prepackagedPluginsPath, func(walkPath string, info os.FileInfo, err error) error {

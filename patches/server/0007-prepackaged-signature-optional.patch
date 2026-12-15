@@ -1,6 +1,6 @@
 diff --git a/server/channels/api4/plugin_maintainedmost_test.go b/server/channels/api4/plugin_maintainedmost_test.go
 new file mode 100644
-index 00000000..0135aeb8
+index 0000000000..b0c6783b72
 --- /dev/null
 +++ b/server/channels/api4/plugin_maintainedmost_test.go
 @@ -0,0 +1,78 @@
@@ -83,10 +83,10 @@ index 00000000..0135aeb8
 +	roles.AssertExpectations(t)
 +}
 diff --git a/server/channels/app/plugin.go b/server/channels/app/plugin.go
-index 0e2b950e..f5cc22cf 100644
+index 99a5be5d52..c555b9b88d 100644
 --- a/server/channels/app/plugin.go
 +++ b/server/channels/app/plugin.go
-@@ -1159,16 +1159,24 @@ func (ch *Channels) persistTransitionallyPrepackagedPlugins() {
+@@ -1185,16 +1185,24 @@ func (ch *Channels) persistTransitionallyPrepackagedPlugins() {
  			}
  			defer bundleReader.Close()
  
@@ -119,7 +119,7 @@ index 0e2b950e..f5cc22cf 100644
  			if appErr != nil {
  				logger.Error("Failed to persist transitionally prepackaged plugin", mlog.Err(appErr))
  			}
-@@ -1182,24 +1190,25 @@ func (ch *Channels) persistTransitionallyPrepackagedPlugins() {
+@@ -1208,24 +1216,25 @@ func (ch *Channels) persistTransitionallyPrepackagedPlugins() {
  
  // buildPrepackagedPlugin builds a PrepackagedPlugin from the plugin at the given path, additionally returning the directory in which it was extracted.
  func (ch *Channels) buildPrepackagedPlugin(logger *mlog.Logger, pluginPath *pluginSignaturePath, pluginFile io.ReadSeeker, tmpDir string) (*plugin.PrepackagedPlugin, string, error) {
@@ -162,7 +162,7 @@ index 0e2b950e..f5cc22cf 100644
  
  	// Extract plugin after signature verification
 diff --git a/server/channels/app/plugin_install.go b/server/channels/app/plugin_install.go
-index 32fc6065..69344685 100644
+index 1f81645753..ec8fa0c8e8 100644
 --- a/server/channels/app/plugin_install.go
 +++ b/server/channels/app/plugin_install.go
 @@ -132,7 +132,7 @@ func (ch *Channels) installPluginFromClusterMessage(pluginID string) {
@@ -174,7 +174,7 @@ index 32fc6065..69344685 100644
  			return
  		}
  	}
-@@ -263,6 +263,7 @@ func (ch *Channels) InstallMarketplacePlugin(request *model.InstallMarketplacePl
+@@ -297,6 +297,7 @@ func (ch *Channels) InstallMarketplacePlugin(request *model.InstallMarketplacePl
  	logger.Info("Installing plugin from marketplace")
  
  	var pluginFile, signatureFile io.ReadSeeker
@@ -182,7 +182,7 @@ index 32fc6065..69344685 100644
  
  	prepackagedPlugin, appErr := ch.getPrepackagedPlugin(request.Id, request.Version)
  	if appErr != nil && appErr.Id != "app.plugin.marketplace_plugins.not_found.app_error" {
-@@ -275,14 +276,17 @@ func (ch *Channels) InstallMarketplacePlugin(request *model.InstallMarketplacePl
+@@ -309,14 +310,17 @@ func (ch *Channels) InstallMarketplacePlugin(request *model.InstallMarketplacePl
  		}
  		defer fileReader.Close()
  
@@ -205,7 +205,7 @@ index 32fc6065..69344685 100644
  		logger.Debug("Found matching pre-packaged plugin", mlog.String("bundle_path", prepackagedPlugin.Path), mlog.String("signature_path", prepackagedPlugin.SignaturePath))
  	}
  
-@@ -322,6 +326,7 @@ func (ch *Channels) InstallMarketplacePlugin(request *model.InstallMarketplacePl
+@@ -356,6 +360,7 @@ func (ch *Channels) InstallMarketplacePlugin(request *model.InstallMarketplacePl
  				}
  				pluginFile = bytes.NewReader(downloadedPluginBytes)
  				signatureFile = signature
@@ -213,7 +213,7 @@ index 32fc6065..69344685 100644
  			} else {
  				logger.Debug("Preferring pre-packaged plugin over version in remote marketplace", mlog.String("version", plugin.Manifest.Version), mlog.String("download_url", plugin.DownloadURL))
  			}
-@@ -332,11 +337,13 @@ func (ch *Channels) InstallMarketplacePlugin(request *model.InstallMarketplacePl
+@@ -366,11 +371,13 @@ func (ch *Channels) InstallMarketplacePlugin(request *model.InstallMarketplacePl
  		return nil, model.NewAppError("InstallMarketplacePlugin", "app.plugin.marketplace_plugins.not_found.app_error", nil, "", http.StatusInternalServerError)
  	}
  	if signatureFile == nil {
@@ -234,7 +234,7 @@ index 32fc6065..69344685 100644
  
 diff --git a/server/channels/app/plugin_maintainedmost_test.go b/server/channels/app/plugin_maintainedmost_test.go
 new file mode 100644
-index 00000000..17d4d989
+index 0000000000..d1835a7f19
 --- /dev/null
 +++ b/server/channels/app/plugin_maintainedmost_test.go
 @@ -0,0 +1,402 @@
@@ -641,7 +641,7 @@ index 00000000..17d4d989
 +	}
 +}
 diff --git a/server/channels/app/plugin_prepackaged_test.go b/server/channels/app/plugin_prepackaged_test.go
-index d5ce7725..d8f81749 100644
+index d5ce772551..d8f817491d 100644
 --- a/server/channels/app/plugin_prepackaged_test.go
 +++ b/server/channels/app/plugin_prepackaged_test.go
 @@ -65,7 +65,7 @@ func TestBuildPrepackagedPlugin(t *testing.T) {
