@@ -68,8 +68,8 @@ recording is off by default.
   omitted from the release.
 - Upstream monitoring distinguishes a patch conflict from a failed checkout
   and checks plugin minimum-server requirements before suggesting an upgrade.
-- Opt-in [VibeCI maintenance](docs/maintenance.md) ports all three patch sets as
-  one pinned transaction, with protected CI before any automatic merge.
+- [Unattended maintenance](docs/maintenance.md) by vibeci-freehand moves the
+  pins and rebases all three patch sets, with protected CI before every merge.
 - Race-enabled Go regressions, the full OIDC provider suite, Calls webapp tests,
   native build checks and complete production builds gate releases.
 - Releases reuse the tested artifacts and check anonymous access to the job

@@ -63,66 +63,15 @@ workaround is known. Do not send production data when a minimal fixture works.
   configured endpoint; review consent, data handling and provider behavior
   before enabling it. Local Whisper is the default.
 
-## Maintenance privacy
+## Automated maintenance
 
-Automated maintenance is opt-in; no credentials or activation are supplied by
-this setup. Follow the [maintenance protocol](docs/maintenance.md) before enabling
-it. Public and private GitHub repositories are accepted, but private branch
-protection still requires an eligible plan. Repository privacy does not prevent
-the configured model API from receiving relevant source code, patches and task
-context. The runner host, trusted controller and provider remain trusted.
-
-- **Private configuration:** `VIBECI_MODELS` and the other maintenance secrets
-  belong only in the restricted `maintenance` environment, not repository or
-  organization secrets or variables. Remove wider-scope copies. Keep actual
-  provider endpoints, model IDs and identifying metadata
-  out of checked-in code, docs, tests and public output. Required secret
-  `VIBECI_PRIVATE_TERMS` is a nonempty JSON array of distinct, distinctive strings
-  at least four characters long, including private provider/company/domain
-  fragments. Operators must supply the real list privately to prohibit names
-  without recording them in the repository; public examples use only generic
-  placeholders and canonical aliases such as `provider-1` and `model-1`.
-- **Credential separation:** the built-in `${{ github.token }}` has read-only
-  `contents` scope for generation, transiently named `VIBECI_FORK_READ_TOKEN` on
-  the host and mounted at `/run/secrets/fork_read_token`. The harness authenticates
-  with `VIBECI_LLM_API_KEY` at `/run/secrets/llm_api_key`; models must use
-  `file:/run/secrets/llm_api_key`. Never put API keys or Git tokens into prompts.
-  `VIBECI_GIT_TOKEN` is a dedicated write PAT used only by the trusted publication
-  controller. Docker service environments carry no credentials; the broker and
-  workers get no credentials, and the harness gets no Docker socket.
-- **Private runtime:** create concrete configuration and credential files only
-  in a fresh private directory under `RUNNER_TEMP`, outside the checkout. Keep
-  runtime image references neutral and digest-pinned; handle private registry
-  access in a separate trusted pull step. Always delete private configuration,
-  temporary credentials, raw results, mirrors and jobs after container cleanup
-  and screened evidence collection. Ignore rules are an accidental-add backstop,
-  not secret storage or protection for files already tracked by Git.
-- **Publication boundary:** the engine always dry-runs, has no alert webhooks and
-  never pushes directly, even with `VIBECI_PUSH=true`. Preview also runs the
-  privacy gate without publishing. The gate scans the candidate publication
-  graph and all reachable BASE history/trees, including paths, binary data and
-  common encodings, for known secrets, provider configuration and private terms.
-  It fails closed with generic errors, without printing matching values. A new
-  commit uses a fixed neutral public identity and message template while preserving
-  the exact verified TREE and BASE parent; only approved objects enter a fresh
-  publisher store. Original agent commits and additional agent history are never
-  pushed. Only the controller can push the safe SHA, create the PR and optionally
-  merge that exact SHA after required CI checks.
-- **Public evidence:** capture raw engine results privately, discard runtime
-  stderr and use Docker logging `none`. Publish only allowlisted structural
-  fields and privacy-screened artifacts/logs; canonicalize private input metadata
-  rather than reflecting arbitrary fields. Operator logs must contain no
-  configured provider identifiers. Never dump configuration or sources, enable
-  debug/HTTP tracing, echo authorization headers, upload raw errors/model output
-  or publish agent-generated commit text. GitHub log masking is defense in depth
-  only.
-
-Masking and filtering are not proof against undisclosed secrets, arbitrary
-encryption/encoding or a compromised host/provider. Public logs and model outputs
-can contain unpredictable text; discarding raw errors and replacing generated
-commit metadata reduces exposure but does not remove that trust boundary. The
-zero-reference goal requires the operator's complete private terms secret and
-cannot be guaranteed for information the gate has never been given.
+[vibeci-freehand](docs/maintenance.md) maintains this repository from an
+external host. The agent runs in a container with no GitHub credentials, and
+the model endpoint receives source code, patches and task context. Changes
+reach `main` only through a PR that passes the required Build checks.
+Upstream commits are screened for obvious malice before integration, but that
+LLM review is best-effort. The host, its GitHub App key and the model provider
+remain trusted.
 
 If a credential is ever exposed, promptly revoke or rotate it, review access and
 repository history, and restrict or remove affected logs/artifacts. Removing a

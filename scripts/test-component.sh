@@ -30,7 +30,7 @@ go_suite() {
     go test ${extra_flags[@]+"${extra_flags[@]}"} -json -race -count=1 -run "$selector" "$@" |
         tee "$ROOT/build/test-results/$suite.jsonl" |
         python3 "$ROOT/scripts/check-go-tests.py" "$required" \
-            --inventory "$ROOT/maintenance/required-tests.json" --suite "$suite"
+            --inventory "$ROOT/ci/required-tests.json" --suite "$suite"
 }
 
 case "$component" in
