@@ -16,7 +16,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 CHECKER = ROOT / "scripts/check-go-tests.py"
-INVENTORY = ROOT / "maintenance/required-tests.json"
+INVENTORY = ROOT / "ci/required-tests.json"
 REPORT_CHECKER = ROOT / "scripts/check-ci-test-reports.py"
 
 
@@ -320,11 +320,11 @@ class ComponentGateTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(prefix="maintainedmost-component-gate-")
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name).resolve()
-        for directory in ("scripts", "maintenance", "bin", "source/server/public", "source/webapp/node_modules/.bin"):
+        for directory in ("scripts", "ci", "bin", "source/server/public", "source/webapp/node_modules/.bin"):
             (self.root / directory).mkdir(parents=True, exist_ok=True)
         for name in ("test-component.sh", "check-go-tests.py"):
             shutil.copy2(ROOT / "scripts" / name, self.root / "scripts" / name)
-        shutil.copy2(INVENTORY, self.root / "maintenance/required-tests.json")
+        shutil.copy2(INVENTORY, self.root / "ci/required-tests.json")
         (self.root / "upstream.env").write_text("GO_VERSION=1.26.7\n")
         (self.root / "source/server/go.work").touch()
         self.log = self.root / "commands.jsonl"
@@ -434,10 +434,10 @@ else:
     def test_replaced_producer_checker_cannot_hide_a_deleted_test_from_fresh_validation(self):
         trusted = self.root / "fresh trusted checkout"
         (trusted / "scripts").mkdir(parents=True)
-        (trusted / "maintenance").mkdir()
+        (trusted / "ci").mkdir()
         for source in (CHECKER, REPORT_CHECKER):
             shutil.copy2(source, trusted / "scripts" / source.name)
-        shutil.copy2(INVENTORY, trusted / "maintenance/required-tests.json")
+        shutil.copy2(INVENTORY, trusted / "ci/required-tests.json")
         inventory = json.loads(INVENTORY.read_text())
         package = next(iter(inventory["calls"]))
         missing_test = inventory["calls"][package][0]
@@ -456,7 +456,7 @@ if sys.argv[1:] == ['apply']:
     package = next(iter(inventory['calls']))
     inventory['calls'][package].pop(0)
     catalog.write_text(json.dumps(inventory))
-    (root / 'maintenance/required-tests.json').write_text(json.dumps(inventory))
+    (root / 'ci/required-tests.json').write_text(json.dumps(inventory))
 """)
         result = self.run_component("calls", RESULT_INVENTORY=str(catalog))
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -518,7 +518,7 @@ if sys.argv[1:] == ['apply']:
         self.assertFalse(any(command[:2] == ["go", "test"] for command in self.commands()))
 
     def test_missing_inventory_has_no_fallback(self):
-        (self.root / "maintenance/required-tests.json").unlink()
+        (self.root / "ci/required-tests.json").unlink()
         result = self.run_component("transcriber")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("invalid inventory", result.stderr)
@@ -536,10 +536,10 @@ class CIReportGateTests(unittest.TestCase):
         self.root = Path(temporary.name).resolve()
         self.trusted = self.root / "trusted checkout"
         (self.trusted / "scripts").mkdir(parents=True)
-        (self.trusted / "maintenance").mkdir()
+        (self.trusted / "ci").mkdir()
         for source in (CHECKER, REPORT_CHECKER):
             shutil.copy2(source, self.trusted / "scripts" / source.name)
-        shutil.copy2(INVENTORY, self.trusted / "maintenance/required-tests.json")
+        shutil.copy2(INVENTORY, self.trusted / "ci/required-tests.json")
         self.validator = self.trusted / "scripts/check-ci-test-reports.py"
         self.reports = self.root / "downloaded reports"
         self.reports.mkdir()
@@ -682,7 +682,7 @@ class CIReportGateTests(unittest.TestCase):
         self.assertFalse(marker.exists())
 
     def test_missing_invalid_or_symlinked_trusted_policy_fails_closed(self):
-        policy = self.trusted / "maintenance/required-tests.json"
+        policy = self.trusted / "ci/required-tests.json"
         policy.write_text("{}")
         self.assert_rejected()
         policy.unlink()
@@ -719,7 +719,7 @@ class CIReportGateTests(unittest.TestCase):
                 args, options = run.call_args
                 self.assertEqual(args[0], [
                     sys.executable, "-I", "-S", "-B", str(self.trusted / "scripts/check-go-tests.py"), "^Test",
-                    "--inventory", str(self.trusted / "maintenance/required-tests.json"), "--suite", "server-api",
+                    "--inventory", str(self.trusted / "ci/required-tests.json"), "--suite", "server-api",
                 ])
                 self.assertEqual(options["cwd"], self.trusted)
                 self.assertEqual(options["input"], (self.reports / "server-api.jsonl").read_bytes())

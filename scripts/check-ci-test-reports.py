@@ -23,7 +23,7 @@ def main():
                         help="directory containing exactly six suite.jsonl files (1 byte to 64 MiB each)")
     args = parser.parse_args()
     checker = ROOT / "scripts/check-go-tests.py"
-    inventory_path = ROOT / "maintenance/required-tests.json"
+    inventory_path = ROOT / "ci/required-tests.json"
     try:
         if not all(stat.S_ISREG(path.lstat().st_mode) for path in (checker, inventory_path)):
             raise ValueError("policy files must be regular files")
