@@ -10,9 +10,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 BASE_ENV = {
     # Mirrors the live pins so the copied prose files match the fixture.
-    "SERVER_TAG": "v12.2.0",
-    "SERVER_COMMIT": "e365ec74159c51a710616bf4bd9f0563b7a9be78",
-    "SERVER_IMAGE": "docker.io/mattermost/mattermost-team-edition:12.2.0@sha256:12622c12b33b30a508a7a768e50c626ef75cd5a9e3677c342c612028538e59df",
+    "SERVER_TAG": "v12.2.1",
+    "SERVER_COMMIT": "24c611dff9a87901fda7f07051095b51b4dfe1da",
+    "SERVER_IMAGE": "docker.io/mattermost/mattermost-team-edition:12.2.1@sha256:a622768eb335d90f323f1be9358f62eaa642b0483daf25012bf9a9c1e0c7d956",
     "CALLS_TAG": "v1.12.7",
     "CALLS_COMMIT": "08df5c290b5d8326e9e9b240d7cab401b6878882",
     "RECORDER_TAG": "v0.8.13",
@@ -21,7 +21,7 @@ BASE_ENV = {
     "OFFLOADER_COMMIT": "f239bd8c53b8281514cb354a988359b517d3df8c",
     "TRANSCRIBER_TAG": "c09a9a3c88ea29b2560002999f9b48e7d92f515f",
     "TRANSCRIBER_BRANCH": "master",
-    "GO_VERSION": "1.27.4",
+    "GO_VERSION": "1.27.5",
     "NODE_VERSION": "24.11.1",
     "CALLS_VERSION": "1000.12.7",
 }
@@ -172,7 +172,7 @@ class BumpPinsTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(f"ARG SERVER_IMAGE={image}", (self.root / "Containerfile").read_text())
         self.assertIn("Mattermost server 12.3.0", (self.root / "docs/licensing.md").read_text())
-        self.assertNotIn("12.2.0", (self.root / "docs/licensing.md").read_text())
+        self.assertNotIn("12.2.1", (self.root / "docs/licensing.md").read_text())
 
     def test_server_image_must_match_tag(self):
         result = self.run_bump(

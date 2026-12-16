@@ -1,8 +1,8 @@
 diff --git a/server/channels/app/oauth.go b/server/channels/app/oauth.go
-index 5ddbfd4772..cf905dd838 100644
+index 0b4d4830..8bed37a3 100644
 --- a/server/channels/app/oauth.go
 +++ b/server/channels/app/oauth.go
-@@ -1036,17 +1036,26 @@ func (a *App) GetAuthorizationCode(rctx request.CTX, w http.ResponseWriter, r *h
+@@ -1045,17 +1045,26 @@ func (a *App) GetAuthorizationCode(rctx request.CTX, w http.ResponseWriter, r *h
  
  	redirectURI := siteURL + "/signup/" + service + "/complete"
  
@@ -33,7 +33,7 @@ index 5ddbfd4772..cf905dd838 100644
  }
  
  // OAuthAuthorization is what exchanging an OAuth authorization code yields
-@@ -1123,6 +1132,14 @@ func (a *App) AuthorizeOAuthUser(rctx request.CTX, w http.ResponseWriter, r *htt
+@@ -1132,6 +1141,14 @@ func (a *App) AuthorizeOAuthUser(rctx request.CTX, w http.ResponseWriter, r *htt
  
  	http.SetCookie(w, httpCookie)
  
@@ -50,7 +50,7 @@ index 5ddbfd4772..cf905dd838 100644
  	p.Set("client_secret", *sso.Secret)
 diff --git a/server/channels/app/oauth_maintainedmost_test.go b/server/channels/app/oauth_maintainedmost_test.go
 new file mode 100644
-index 0000000000..3a33b930c6
+index 00000000..3a33b930
 --- /dev/null
 +++ b/server/channels/app/oauth_maintainedmost_test.go
 @@ -0,0 +1,551 @@
@@ -607,7 +607,7 @@ index 0000000000..3a33b930c6
 +}
 diff --git a/server/channels/app/oauthproviders/openid/discovery.go b/server/channels/app/oauthproviders/openid/discovery.go
 new file mode 100644
-index 0000000000..1b80a1245d
+index 00000000..1b80a124
 --- /dev/null
 +++ b/server/channels/app/oauthproviders/openid/discovery.go
 @@ -0,0 +1,259 @@
@@ -872,7 +872,7 @@ index 0000000000..1b80a1245d
 +}
 diff --git a/server/channels/app/oauthproviders/openid/discovery_test.go b/server/channels/app/oauthproviders/openid/discovery_test.go
 new file mode 100644
-index 0000000000..3116f7ebbb
+index 00000000..3116f7eb
 --- /dev/null
 +++ b/server/channels/app/oauthproviders/openid/discovery_test.go
 @@ -0,0 +1,322 @@
@@ -1200,7 +1200,7 @@ index 0000000000..3116f7ebbb
 +}
 diff --git a/server/channels/app/oauthproviders/openid/exchange.go b/server/channels/app/oauthproviders/openid/exchange.go
 new file mode 100644
-index 0000000000..ca4e3c2578
+index 00000000..ca4e3c25
 --- /dev/null
 +++ b/server/channels/app/oauthproviders/openid/exchange.go
 @@ -0,0 +1,157 @@
@@ -1363,7 +1363,7 @@ index 0000000000..ca4e3c2578
 +}
 diff --git a/server/channels/app/oauthproviders/openid/idtoken.go b/server/channels/app/oauthproviders/openid/idtoken.go
 new file mode 100644
-index 0000000000..2c8f5d6807
+index 00000000..2c8f5d68
 --- /dev/null
 +++ b/server/channels/app/oauthproviders/openid/idtoken.go
 @@ -0,0 +1,86 @@
@@ -1455,7 +1455,7 @@ index 0000000000..2c8f5d6807
 +}
 diff --git a/server/channels/app/oauthproviders/openid/idtoken_test.go b/server/channels/app/oauthproviders/openid/idtoken_test.go
 new file mode 100644
-index 0000000000..4cfb7031e8
+index 00000000..4cfb7031
 --- /dev/null
 +++ b/server/channels/app/oauthproviders/openid/idtoken_test.go
 @@ -0,0 +1,114 @@
@@ -1575,7 +1575,7 @@ index 0000000000..4cfb7031e8
 +}
 diff --git a/server/channels/app/oauthproviders/openid/openid.go b/server/channels/app/oauthproviders/openid/openid.go
 new file mode 100644
-index 0000000000..f926888b7f
+index 00000000..f926888b
 --- /dev/null
 +++ b/server/channels/app/oauthproviders/openid/openid.go
 @@ -0,0 +1,310 @@
@@ -1891,7 +1891,7 @@ index 0000000000..f926888b7f
 +}
 diff --git a/server/channels/app/oauthproviders/openid/openid_test.go b/server/channels/app/oauthproviders/openid/openid_test.go
 new file mode 100644
-index 0000000000..62b678c077
+index 00000000..62b678c0
 --- /dev/null
 +++ b/server/channels/app/oauthproviders/openid/openid_test.go
 @@ -0,0 +1,223 @@
@@ -2120,7 +2120,7 @@ index 0000000000..62b678c077
 +}
 diff --git a/server/channels/app/oauthproviders/openid/register.go b/server/channels/app/oauthproviders/openid/register.go
 new file mode 100644
-index 0000000000..4283ce6612
+index 00000000..4283ce66
 --- /dev/null
 +++ b/server/channels/app/oauthproviders/openid/register.go
 @@ -0,0 +1,18 @@
@@ -2143,7 +2143,7 @@ index 0000000000..4283ce6612
 +	einterfaces.RegisterOAuthProvider(model.ServiceOpenid, New())
 +}
 diff --git a/server/cmd/mattermost/main.go b/server/cmd/mattermost/main.go
-index 5fb4b4a005..38eb1a2f31 100644
+index 5fb4b4a0..38eb1a2f 100644
 --- a/server/cmd/mattermost/main.go
 +++ b/server/cmd/mattermost/main.go
 @@ -11,6 +11,7 @@ import (
@@ -2155,7 +2155,7 @@ index 5fb4b4a005..38eb1a2f31 100644
  	// Enterprise Imports
  	_ "github.com/mattermost/mattermost/server/v8/enterprise"
 diff --git a/server/einterfaces/oauthproviders.go b/server/einterfaces/oauthproviders.go
-index 6c56216448..173c5b060b 100644
+index 6c562164..173c5b06 100644
 --- a/server/einterfaces/oauthproviders.go
 +++ b/server/einterfaces/oauthproviders.go
 @@ -7,6 +7,7 @@ import (
@@ -2180,19 +2180,19 @@ index 6c56216448..173c5b060b 100644
  
  func RegisterOAuthProvider(name string, newProvider OAuthProvider) {
 diff --git a/server/go.mod b/server/go.mod
-index a563292f6b..d8db59c1c1 100644
+index 9d42d4b2..56d980dc 100644
 --- a/server/go.mod
 +++ b/server/go.mod
 @@ -83,6 +83,7 @@ require (
- 	golang.org/x/crypto v0.58.0
+ 	golang.org/x/crypto v0.60.0
  	golang.org/x/image v0.47.0
- 	golang.org/x/net v0.62.0
+ 	golang.org/x/net v0.63.0
 +	golang.org/x/oauth2 v0.37.0
- 	golang.org/x/sync v0.24.0
- 	golang.org/x/sys v0.49.0
- 	golang.org/x/term v0.47.0
+ 	golang.org/x/sync v0.25.0
+ 	golang.org/x/sys v0.50.0
+ 	golang.org/x/term v0.48.0
 diff --git a/server/go.sum b/server/go.sum
-index 37c5bde063..01a7c3d79d 100644
+index a9c1b9dd..7d748101 100644
 --- a/server/go.sum
 +++ b/server/go.sum
 @@ -643,6 +643,10 @@ golang.org/x/oauth2 v0.0.0-20180821212333-d2e6202438be/go.mod h1:N/0e6XlmueqKjAG
@@ -2207,7 +2207,7 @@ index 37c5bde063..01a7c3d79d 100644
  golang.org/x/sync v0.0.0-20180314180146-1d60e4601c6f/go.mod h1:RxMgew5VJxzue5/jJTE5uejpjVlOe/izrB70Jof72aM=
  golang.org/x/sync v0.0.0-20181108010431-42b317875d0f/go.mod h1:RxMgew5VJxzue5/jJTE5uejpjVlOe/izrB70Jof72aM=
 diff --git a/server/public/shared/httpservice/transport.go b/server/public/shared/httpservice/transport.go
-index abbc6c8d72..205af4cee6 100644
+index abbc6c8d..205af4ce 100644
 --- a/server/public/shared/httpservice/transport.go
 +++ b/server/public/shared/httpservice/transport.go
 @@ -19,3 +19,10 @@ func (t *MattermostTransport) RoundTrip(req *http.Request) (*http.Response, erro
