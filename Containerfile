@@ -4,7 +4,7 @@
 # binary, the web app, and the calls plugin.
 
 # Kept in sync with upstream.env; build-image.sh passes this explicitly too.
-ARG SERVER_IMAGE=docker.io/mattermost/mattermost-team-edition:12.2.0@sha256:12622c12b33b30a508a7a768e50c626ef75cd5a9e3677c342c612028538e59df
+ARG SERVER_IMAGE=docker.io/mattermost/mattermost-team-edition:12.2.1@sha256:a622768eb335d90f323f1be9358f62eaa642b0483daf25012bf9a9c1e0c7d956
 FROM ${SERVER_IMAGE} AS upstream
 
 # The guest administration screens and the licence badges live in the web app,
