@@ -32,10 +32,12 @@ than one pass.
 
 ## Release Automation
 
-When pin changes land on `main`, the Tag Release workflow tags the next
-version and the Release workflow builds, publishes and promotes from the tag.
+When pin changes, or changes to shipped content (`patches/`, the
+Containerfile, `config/`, `brand/`), land on `main`, the Tag Release workflow
+tags the next version and the Release workflow builds, publishes and promotes from the tag.
 `scripts/next-version.sh` computes the version: a server major bump rolls our
-major, a server/Calls minor bump rolls our minor, and anything else rolls patch.
+major, a server/Calls minor bump rolls our minor, and anything else, including
+patch-only changes, rolls patch.
 
 The tag push uses a GitHub App installation token, because tags pushed with
 `GITHUB_TOKEN` deliberately do not trigger other workflows. One-time setup:
