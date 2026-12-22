@@ -76,8 +76,8 @@ and the tag triggers the release.
 Review and update the source tag and commit together, and the matching server
 runtime image digest when changing the server. Check plugin minimum-server
 requirements and native dependencies before rebasing patches. Calls follows the
-newest stable release compatible with the pinned server: Calls source 1.12.7
-with server 12.2.1. Bundle version 1000.12.7 includes fork fixes and is not a
+newest stable release compatible with the pinned server: Calls source 1.12.8
+with server 12.2.1. Bundle version 1000.12.8 includes fork fixes and is not a
 source-tag bump.
 
 Run the complete CI gate, test operator migrations, and document remaining
