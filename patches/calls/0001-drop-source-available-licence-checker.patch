@@ -1,5 +1,5 @@
 diff --git a/server/activate.go b/server/activate.go
-index bbc78573..3208a81d 100644
+index bbc7857..3208a81 100644
 --- a/server/activate.go
 +++ b/server/activate.go
 @@ -12,7 +12,6 @@ import (
@@ -20,7 +20,7 @@ index bbc78573..3208a81d 100644
  	if p.isSingleHandler() {
  		if err := p.cleanUpState(); err != nil {
 diff --git a/server/bot_api_test.go b/server/bot_api_test.go
-index 5e9f6c38..cb65c398 100644
+index 5e9f6c3..cb65c39 100644
 --- a/server/bot_api_test.go
 +++ b/server/bot_api_test.go
 @@ -11,7 +11,7 @@ import (
@@ -140,7 +140,7 @@ index 5e9f6c38..cb65c398 100644
  		mockAPI.On("GetConfig").Return(config).Once()
  		mockAPI.On("UploadData", us, mock.Anything).Return(fileInfo, nil).Once()
 diff --git a/server/configuration_test.go b/server/configuration_test.go
-index beb15d07..bd5303cf 100644
+index beb15d0..bd5303c 100644
 --- a/server/configuration_test.go
 +++ b/server/configuration_test.go
 @@ -9,7 +9,7 @@ import (
@@ -199,7 +199,7 @@ index beb15d07..bd5303cf 100644
  	mockAPI.On("GetLicense").Return(&model.License{})
 diff --git a/server/license/checker.go b/server/license/checker.go
 new file mode 100644
-index 00000000..a2a31f80
+index 0000000..a2a31f8
 --- /dev/null
 +++ b/server/license/checker.go
 @@ -0,0 +1,40 @@
@@ -245,7 +245,7 @@ index 00000000..a2a31f80
 +func (c *Checker) GroupCallsAllowed() bool { return true }
 diff --git a/server/license/checker_test.go b/server/license/checker_test.go
 new file mode 100644
-index 00000000..371c6955
+index 0000000..371c695
 --- /dev/null
 +++ b/server/license/checker_test.go
 @@ -0,0 +1,21 @@
@@ -271,7 +271,7 @@ index 00000000..371c6955
 +	}
 +}
 diff --git a/server/plugin.go b/server/plugin.go
-index dcdd3432..46f34ecf 100644
+index dcdd343..46f34ec 100644
 --- a/server/plugin.go
 +++ b/server/plugin.go
 @@ -15,8 +15,8 @@ import (
@@ -294,19 +294,19 @@ index dcdd3432..46f34ecf 100644
  	// configurationLock synchronizes access to the configuration.
  	configurationLock sync.RWMutex
 diff --git a/server/session_test.go b/server/session_test.go
-index 3b86f2da..2a8e896f 100644
+index 91271f8..85e3df7 100644
 --- a/server/session_test.go
 +++ b/server/session_test.go
-@@ -8,7 +8,7 @@ import (
- 	"time"
+@@ -9,7 +9,7 @@ import (
  
  	"github.com/mattermost/mattermost-plugin-calls/server/cluster"
+ 	"github.com/mattermost/mattermost-plugin-calls/server/db"
 -	"github.com/mattermost/mattermost-plugin-calls/server/enterprise"
 +	"github.com/mattermost/mattermost-plugin-calls/server/license"
  	"github.com/mattermost/mattermost-plugin-calls/server/public"
  
  	serverMocks "github.com/mattermost/mattermost-plugin-calls/server/mocks/github.com/mattermost/mattermost-plugin-calls/server/interfaces"
-@@ -491,7 +491,7 @@ func TestAddUserSession(t *testing.T) {
+@@ -492,7 +492,7 @@ func TestAddUserSession(t *testing.T) {
  		sessions: map[string]*session{},
  	}
  
@@ -315,7 +315,7 @@ index 3b86f2da..2a8e896f 100644
  
  	store, tearDown := NewTestStore(t)
  	t.Cleanup(tearDown)
-@@ -503,11 +503,6 @@ func TestAddUserSession(t *testing.T) {
+@@ -504,11 +504,6 @@ func TestAddUserSession(t *testing.T) {
  		defer mockAPI.AssertExpectations(t)
  		defer mockMetrics.AssertExpectations(t)
  
@@ -327,7 +327,7 @@ index 3b86f2da..2a8e896f 100644
  		var cs *callState
  		state, err := p.addUserSession(cs, model.NewPointer(false), "userID", "connID", "channelID", "", model.ChannelTypeOpen)
  		require.Nil(t, state)
-@@ -519,11 +514,6 @@ func TestAddUserSession(t *testing.T) {
+@@ -520,11 +515,6 @@ func TestAddUserSession(t *testing.T) {
  		defer mockMetrics.AssertExpectations(t)
  		defer ResetTestStore(t, p.store)
  
@@ -339,8 +339,20 @@ index 3b86f2da..2a8e896f 100644
  		// We'd be starting a new call
  		mockMetrics.On("IncWebSocketEvent", "out", wsEventCallHostChanged).Once()
  		mockAPI.On("PublishWebSocketEvent", wsEventCallHostChanged, mock.Anything,
-@@ -558,58 +548,24 @@ func TestAddUserSession(t *testing.T) {
- 		require.Equal(t, retState, retState2)
+@@ -564,11 +554,6 @@ func TestAddUserSession(t *testing.T) {
+ 		defer mockMetrics.AssertExpectations(t)
+ 		defer ResetTestStore(t, p.store)
+ 
+-		mockAPI.On("GetConfig").Return(&model.Config{}, nil).Twice()
+-		mockAPI.On("GetLicense").Return(&model.License{
+-			SkuShortName: "professional",
+-		}, nil).Twice()
+-
+ 		mockMetrics.On("IncWebSocketEvent", "out", wsEventCallHostChanged).Once()
+ 		mockAPI.On("PublishWebSocketEvent", wsEventCallHostChanged, mock.Anything,
+ 			&model.WebsocketBroadcast{UserId: "userA", ChannelId: "channelA", ReliableClusterSend: true}).Once()
+@@ -596,58 +581,24 @@ func TestAddUserSession(t *testing.T) {
+ 		require.Equal(t, stateA.Call.ID, sess.CallID)
  	})
  
 -	t.Run("allow calls in DMs only when unlicensed", func(t *testing.T) {
@@ -351,13 +363,13 @@ index 3b86f2da..2a8e896f 100644
 -
 -		mockAPI.On("GetConfig").Return(&model.Config{}, nil).Times(6)
 -		mockAPI.On("GetLicense").Return(&model.License{}, nil).Times(3)
- 
+-
 -		t.Run("public channel", func(t *testing.T) {
 -			mockAPI.On("SendEphemeralPost", "userA", &model.Post{
 -				ChannelId: "channelID",
 -				Message:   "app.add_user_session.group_calls_not_allowed_error",
 -			}).Return(nil).Once()
--
+ 
 -			retState, err := p.addUserSession(nil, model.NewPointer(true), "userA", "connA", "channelID", "", model.ChannelTypeOpen)
 -			require.Equal(t, errGroupCallsNotAllowed, err)
 -			require.Nil(t, retState)
@@ -415,7 +427,7 @@ index 3b86f2da..2a8e896f 100644
  	})
  }
 diff --git a/server/slash_command_admin_test.go b/server/slash_command_admin_test.go
-index 7d7b99ff..12d56984 100644
+index 7d7b99f..12d5698 100644
 --- a/server/slash_command_admin_test.go
 +++ b/server/slash_command_admin_test.go
 @@ -9,7 +9,7 @@ import (
@@ -437,7 +449,7 @@ index 7d7b99ff..12d56984 100644
  	data := p.getAutocompleteData()
  	var triggers []string
 diff --git a/server/websocket_test.go b/server/websocket_test.go
-index 9ae3727b..3489444b 100644
+index 9e4a1c3..af937bd 100644
 --- a/server/websocket_test.go
 +++ b/server/websocket_test.go
 @@ -16,7 +16,7 @@ import (
@@ -458,7 +470,7 @@ index 9ae3727b..3489444b 100644
  
  	mockMetrics.On("RTCMetrics").Return(mockRTCMetrics).Once()
  	mockAPI.On("LogDebug", mock.Anything, mock.Anything, mock.Anything,
-@@ -1041,7 +1041,7 @@ func TestHandleJoin(t *testing.T) {
+@@ -1066,7 +1066,7 @@ func TestHandleJoin(t *testing.T) {
  			&model.WebsocketBroadcast{UserId: userID, ChannelId: channelID, ReliableClusterSend: true}).Once()
  		// Call started post creation
  		mockAPI.On("GetUser", userID).Return(&model.User{Id: userID}, nil).Once()
@@ -467,7 +479,7 @@ index 9ae3727b..3489444b 100644
  		mockAPI.On("CreatePost", mock.AnythingOfType("*model.Post")).Return(&model.Post{Id: postID}, nil).Once()
  		createPost(t, store, postID, userID, channelID)
  
-@@ -1185,7 +1185,7 @@ func TestHandleJoin(t *testing.T) {
+@@ -1210,7 +1210,7 @@ func TestHandleJoin(t *testing.T) {
  			if i == 0 {
  				// Call started post creation
  				mockAPI.On("GetUser", userID).Return(&model.User{Id: userID}, nil).Once()

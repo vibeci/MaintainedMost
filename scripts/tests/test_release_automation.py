@@ -13,8 +13,8 @@ BASE_ENV = {
     "SERVER_TAG": "v12.2.1",
     "SERVER_COMMIT": "24c611dff9a87901fda7f07051095b51b4dfe1da",
     "SERVER_IMAGE": "docker.io/mattermost/mattermost-team-edition:12.2.1@sha256:a622768eb335d90f323f1be9358f62eaa642b0483daf25012bf9a9c1e0c7d956",
-    "CALLS_TAG": "v1.12.7",
-    "CALLS_COMMIT": "08df5c290b5d8326e9e9b240d7cab401b6878882",
+    "CALLS_TAG": "v1.12.8",
+    "CALLS_COMMIT": "ef80eba8bab7c9fb73dc7a4f02507289450f11c9",
     "RECORDER_TAG": "v0.8.13",
     "RECORDER_SOURCE_IMAGE": "docker.io/mattermost/calls-recorder:v0.8.13@sha256:8532abe26d24a6b8dbe0efc154b60aad3f72d77ab1b9128c6cd793b138e61ab2",
     "OFFLOADER_TAG": "v0.9.6",
@@ -23,7 +23,7 @@ BASE_ENV = {
     "TRANSCRIBER_BRANCH": "master",
     "GO_VERSION": "1.27.5",
     "NODE_VERSION": "24.11.1",
-    "CALLS_VERSION": "1000.12.7",
+    "CALLS_VERSION": "1000.12.8",
 }
 
 # Every file scripts/bump-pins.sh may rewrite, copied from the live tree so the
@@ -77,7 +77,7 @@ class NextVersionTests(unittest.TestCase):
         self.check("v2.0.0", "v2.1.0", CALLS_TAG="v2.0.0")
 
     def test_calls_patch_rolls_our_patch(self):
-        self.check("v2.0.0", "v2.0.1", CALLS_TAG="v1.12.8")
+        self.check("v2.0.0", "v2.0.1", CALLS_TAG="v1.12.9")
 
     def test_transcriber_only_rolls_patch(self):
         self.check("v2.0.0", "v2.0.1", TRANSCRIBER_TAG="d" * 40)
@@ -86,7 +86,7 @@ class NextVersionTests(unittest.TestCase):
         self.check("v2.0.0", "v2.0.1", GO_VERSION="1.26.8")
 
     def test_bundle_only_rolls_patch(self):
-        self.check("v2.0.0", "v2.0.1", CALLS_VERSION="1000.12.8")
+        self.check("v2.0.0", "v2.0.1", CALLS_VERSION="1000.12.9")
 
     def test_combined_major_wins(self):
         old = dict(BASE_ENV, SERVER_TAG="v11.11.1", CALLS_TAG="v1.12.3")
@@ -126,22 +126,22 @@ class BumpPinsTests(unittest.TestCase):
 
     def test_calls_bump_derives_bundle_and_syncs_prose(self):
         result = self.run_bump(
-            "calls", "--tag", "v1.12.8", "--commit", "f" * 40, "--min-server", "12.0.0",
+            "calls", "--tag", "v1.12.9", "--commit", "f" * 40, "--min-server", "12.0.0",
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         env = (self.root / "upstream.env").read_text()
-        self.assertIn("CALLS_TAG=v1.12.8\n", env)
-        self.assertIn("CALLS_VERSION=1000.12.8\n", env)
-        self.assertIn("built from Calls source **1.12.8**", (self.root / "docs/upgrading.md").read_text())
-        self.assertIn("maintainedmost-calls-1000.12.8.tar.gz", (self.root / "docs/install.md").read_text())
-        self.assertNotIn("08df5c290b5d8326e9e9b240d7cab401b6878882",
+        self.assertIn("CALLS_TAG=v1.12.9\n", env)
+        self.assertIn("CALLS_VERSION=1000.12.9\n", env)
+        self.assertIn("built from Calls source **1.12.9**", (self.root / "docs/upgrading.md").read_text())
+        self.assertIn("maintainedmost-calls-1000.12.9.tar.gz", (self.root / "docs/install.md").read_text())
+        self.assertNotIn("ef80eba8bab7c9fb73dc7a4f02507289450f11c9",
                          (self.root / "docs/licensing.md").read_text())
         for name in MUTABLE:
             if name == "upstream.env":
                 continue
             content = (self.root / name).read_text()
-            self.assertNotIn("1.12.7", content, name)
-            self.assertNotIn("1000.12.7", content, name)
+            self.assertNotIn("1.12.8", content, name)
+            self.assertNotIn("1000.12.8", content, name)
 
     def test_calls_minor_bump_resets_bundle_base(self):
         result = self.run_bump("calls", "--tag", "v1.13.0", "--commit", "f" * 40)
@@ -150,15 +150,15 @@ class BumpPinsTests(unittest.TestCase):
 
     def test_explicit_bundle_is_honored(self):
         result = self.run_bump(
-            "calls", "--tag", "v1.12.7", "--commit", "f" * 40, "--bundle", "1000.12.8",
+            "calls", "--tag", "v1.12.8", "--commit", "f" * 40, "--bundle", "1000.12.9",
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("CALLS_VERSION=1000.12.8\n", (self.root / "upstream.env").read_text())
+        self.assertIn("CALLS_VERSION=1000.12.9\n", (self.root / "upstream.env").read_text())
 
     def test_minimum_server_guard_leaves_tree_untouched(self):
         before = (self.root / "upstream.env").read_text()
         result = self.run_bump(
-            "calls", "--tag", "v1.12.8", "--commit", "f" * 40, "--min-server", "99.0.0",
+            "calls", "--tag", "v1.12.9", "--commit", "f" * 40, "--min-server", "99.0.0",
         )
         self.assertEqual(result.returncode, 1)
         self.assertIn("needs server", result.stderr)

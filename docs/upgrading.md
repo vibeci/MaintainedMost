@@ -57,7 +57,7 @@ or authorization rules for an uploaded or downloaded replacement. See
 
 ## Version numbers
 
-The current bundle version is **1000.12.7**, built from Calls source **1.12.7**.
+The current bundle version is **1000.12.8**, built from Calls source **1.12.8**.
 Fork-only fixes also advance the bundle version, so its suffix is not an exact
 upstream source version. Consult `CALLS_TAG`, `CALLS_COMMIT` and `CALLS_VERSION`
 in [`upstream.env`](../upstream.env) at the selected release.
@@ -75,7 +75,7 @@ protect against an explicit administrator replacement.
 ## Upgrading the server image
 
 Current source pins are server 12.2.1 with a matching commit/image digest,
-Calls 1.12.7 and transcriber c09a9a3. Calls follows the newest stable release
+Calls 1.12.8 and transcriber c09a9a3. Calls follows the newest stable release
 compatible with the pinned server. Maintainers must review tags, commits and
 the runtime image together; a patch conflict fails the build, never silently
 drops a patch.
