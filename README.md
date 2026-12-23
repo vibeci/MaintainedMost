@@ -28,12 +28,17 @@ There is no separate website or hosted-service offering.
 | Guest accounts and channel moderation | Licence gates removed | Administrator settings and permissions still apply |
 | User limits | 200,000 soft / 250,000 hard | A raised limit, not a capacity guarantee |
 | Message history | No licence-based history cap | Inherited from unlicensed Team Edition |
-| Custom profile attributes | Licence gate removed | System Console > System Attributes > Attribute Management |
+| Custom attributes and classification markings | Licence gates removed | Profile, channel, board, post and session attributes in System Console |
 | Custom user groups and group mentions | Licence gates removed | `EnableCustomGroups` and group-mention permissions still apply |
 | Message acknowledgements and persistent notifications | Licence gates removed | Message priority settings still apply |
-| Scheduled messages and channel bookmarks | Licence gates removed | `ScheduledPosts` and bookmark permissions still apply |
-| Permission schemes, system-wide notifications, thread moves, user report export | Licence gates removed | Administrator permissions and settings still apply |
-| Enterprise upsells | Hidden | No feature-discovery pages, lock badges, trial prompts, "Contact sales" or Enterprise-binary upgrade |
+| Scheduled messages, channel bookmarks and banners | Licence gates removed | Feature settings and permissions still apply |
+| Burn-on-read messages, delivery tracking and content flagging | Licence gates removed | Feature settings and reviewer configuration still apply |
+| Connected workspaces (shared channels) and managed categories | Licence gates removed | Remote cluster and channel category settings still apply |
+| MFA enforcement, custom Terms of Service and profile field locking | Licence gates removed | Security, authentication and anonymous URL settings still apply |
+| Theme management, email notification contents and highlight keywords | Licence gates removed | Notification, post edit time limit and theme settings still apply |
+| Mobile security, watermarks, S3 encryption, audit logging and site health | Licence gates removed | Mobile upload/download, ephemeral mode, advanced logging and health checks |
+| Permission schemes, delegated admin roles, system notifications, thread moves, analytics and exports | Licence gates removed | Administrator permissions and settings still apply |
+| Enterprise upsells | Hidden | No feature-discovery pages, lock badges, header upgrade buttons, trial prompts, "Contact sales" or Enterprise-binary upgrade |
 
 LDAP, SAML and other private enterprise implementations are not supplied.
 Removing a menu's licence check does not make its missing backend appear.
